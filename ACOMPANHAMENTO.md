@@ -8,7 +8,7 @@
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
-**Próxima ação:** revisar a Etapa 5 e autorizar a Etapa 6 (frontend: base, login e Kanban).
+**Próxima ação:** revisar a Etapa 6 e autorizar a Etapa 7 (comentários e colaboração).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -174,21 +174,30 @@
 
 ---
 
-### ETAPA 6 — QUADRO KANBAN — ⏳ não iniciada
+### ETAPA 6 — QUADRO KANBAN — ✅ concluída (aguarda revisão)
 
-- [ ] Criar layout de colunas.
-- [ ] Carregar tarefas por status.
-- [ ] Criar cartões.
-- [ ] Implementar movimentação entre colunas.
-- [ ] Integrar alteração de status com a API.
-- [ ] Tratar falhas na atualização.
-- [ ] Adicionar alternativa acessível ao arrastar e soltar.
-- [ ] Aplicar cores semânticas suaves.
-- [ ] Validar responsividade.
+**Escopo ampliado:** o Kanban não funciona sem login, e o frontend ainda não existia. Por isso esta etapa também inclui a base do Vite, login, cadastro, lista de projetos e o cliente de API com renovação de sessão (D44 a D48).
 
-**Critério de aceite:** Movimentações persistem no backend e respeitam as regras de transição.
+- [x] Criar layout de colunas. *(cinco colunas na ordem do fluxo, com cor semântica suave.)*
+- [x] Carregar tarefas por status. *(uma consulta por coluna, com o filtro `status` do backend.)*
+- [x] Criar cartões. *(título, prioridade, prazo com alerta de atraso, responsável.)*
+- [x] Implementar movimentação entre colunas. *(arrastar e soltar, e menu em cada cartão.)*
+- [x] Integrar alteração de status com a API. *(`PATCH /api/tasks/{id}/status`.)*
+- [x] Tratar falhas na atualização. *(a tela volta ao estado anterior e mostra a mensagem do servidor; depois recarrega as colunas.)*
+- [x] Adicionar alternativa acessível ao arrastar e soltar. *(menu "Mover para…" em cada cartão, com rótulo acessível.)*
+- [x] Aplicar cores semânticas suaves. *(BACKLOG cinza, TODO azul, IN_PROGRESS âmbar, IN_REVIEW roxo, DONE verde; resto neutro.)*
+- [x] Validar responsividade. *(verificado em 400 px: colunas com rolagem horizontal.)*
+
+**Critério de aceite:** Movimentações persistem no backend e respeitam as regras de transição. **Atendido**: a movimentação sobreviveu a um recarregamento da página, e uma transição recusada pelo servidor foi exibida com a mensagem dele.
 
 **Evidências e observações:**
+- Comandos: `npm run typecheck` (ok), `npm test` (19 testes passando: 14 de regras do quadro e 5 do cliente de API), `npm run build` (ok).
+- Teste de ponta a ponta no navegador, com backend e Vite reais: login, lista de projetos, quadro, movimentação pelo menu, movimentação por arrastar e soltar, persistência após recarregar, e recusa do servidor (409) com reversão da tela.
+- Teste de responsividade feito dentro de um iframe de 400 px, porque a janela do navegador não redimensionou.
+- Problema encontrado e corrigido: o arrastar não movia a tarefa. Em `handleDrop` a referência da tarefa era zerada antes da validação, que a lia. Corrigido capturando a tarefa antes.
+- Limitação: o arrastar com mouse de verdade não pôde ser automatizado. Os eventos de arrastar foram disparados por script. Vale confirmar com o mouse no seu navegador.
+- Não validado: navegação só com teclado pelo menu do cartão (o componente é um `select` nativo, então deve funcionar, mas não foi testado).
+- Pendências: teste de conflito de concorrência para tarefas (Etapa 5); HTTP 409 ponta a ponta de projetos (Etapa 4); criação de tarefa e detalhes pela interface ficam para a Etapa 7 ou 8, conforme o planejamento.
 
 ---
 
@@ -324,6 +333,17 @@
 - **Próxima ação:** revisar a Etapa 2 e autorizar a Etapa 3.
 
 ---
+
+### Sessão 08 — Etapa 6: frontend e quadro Kanban
+
+- **Data:** 2026-12-19
+- **Etapa trabalhada:** 6 — Quadro Kanban (com base do frontend, login e lista de projetos)
+- **Arquivos criados:** `frontend/` (package.json, tsconfig, vite.config.ts com proxy `/api`, index.html, `src/api/` cliente com token em memória, `src/auth/`, `src/kanban/` regras e cartões, `src/pages/` login, cadastro, projetos e quadro, `src/components/`, `src/index.css`, testes `board.test.ts` e `client.test.ts`); `docs/DECISOES.md` (D44 a D48); `ACOMPANHAMENTO.md`.
+- **Versões instaladas:** React 19.3.1, React Router 7.18.8, TanStack Query 5.108.7, Vite 8.4.4, TypeScript 7.0.2, Vitest 5.1.2. Node 26.13.0.
+- **Testes:** `npm test`: 19 passando; `npm run typecheck`: ok; `npm run build`: ok.
+- **Validação no navegador:** backend e Vite reais, com usuário e projeto de teste criados pela API.
+- **Problemas corrigidos:** arrastar não movia a tarefa (referência zerada antes da validação); `vite.config.ts` precisou de `defineConfig` do Vitest para aceitar a chave `test`.
+- **Próxima ação:** revisar a Etapa 6 e autorizar a Etapa 7.
 
 ### Sessão 07 — Etapa 5: tarefas
 
@@ -467,6 +487,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 3. Autenticação | ✅ Concluída (aguarda revisão) | 2026-12-18 |
 | 4. Projetos e membros | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 5. Tarefas | ✅ Concluída (aguarda revisão) | 2026-12-19 |
+| 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Kanban | ⏳ Não iniciada | |
 | 7. Comentários | ⏳ Não iniciada | |
 | 8. Notificações | ⏳ Não iniciada | |
