@@ -1,0 +1,8 @@
+# Perfil de desenvolvimento local.
+# Banco: instância PostgreSQL do Korvia na porta 5434.
+# Variáveis com prefixo KORVIA_ (vindas do .env da raiz) evitam conflito com variáveis de outros projetos.
+spring:
+  datasource:
+    url: ${KORVIA_DB_URL:jdbc:postgresql://localhost:5434/korvia}
+    username: ${KORVIA_DB_USERNAME:korvia_user}
+    password: ${KORVIA_DB_PASSWORD}

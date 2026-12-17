@@ -1,0 +1,384 @@
+# Acompanhamento do desenvolvimento — Korvia
+
+> Este arquivo é atualizado ao final de cada etapa. Um item só é marcado como concluído quando há evidência (comando executado, teste passando ou validação manual descrita).
+
+## 0. Onde paramos
+
+**Etapa atual:** Etapa 1 — Fundação do backend (**concluída**, exceto o Docker Compose, que saiu do escopo por decisão sua, ver D09).
+
+**Evidência:** `mvnw test` com 2 testes de integração passando (health check `UP` e migration `V1` aplicada no PostgreSQL). Detalhes na Sessão 02.
+
+**Próxima ação:** aprovar a conclusão da Etapa 1 e autorizar o início da Etapa 2 (modelagem e persistência: entidades, enums e migrations das tabelas do domínio).
+
+---
+
+## 1. Visão geral do projeto
+
+- [x] Repositório criado no GitHub (privado) e sincronizado com o Git local, branch `main`.
+- [x] Escopo do MVP definido (módulos A a H do documento de especificação).
+- [x] Stack e versões definidas (ver `docs/DECISOES.md`, D03 a D05).
+- [x] Identidade visual proposta: corvo em grafite (rascunho em `docs/assets/korvia-logo.svg`, D06).
+- [x] Estrutura de pastas definida (monorepo: `backend/`, `frontend/`, `docs/`).
+- [ ] Critérios de aceite de cada etapa aprovados pelo responsável pelo projeto.
+
+**Status geral:** Em andamento (Etapa 0 concluída)
+
+**Data de início:** 2026-12-17
+
+**Previsão de conclusão:** a definir
+
+**Repositório GitHub:** https://github.com/r00mul00/korvia (privado)
+
+---
+
+## 2. Etapas e checklists
+
+### ETAPA 0 — PREPARAÇÃO — ✅ concluída (aguarda aprovação)
+
+- [x] Verificar ferramentas instaladas. *(Git 2.55, JDK 21.0.13, Node 26.13, npm 11.20, Docker 29.9.3 instalados. Maven e psql ausentes, ver seção 5.)*
+- [x] Criar repositório Git. *(`git init -b main` em `D:\Korvia`.)*
+- [x] Definir estrutura monorepo. *(pastas `backend/`, `frontend/`, `docs/`.)*
+- [x] Definir versões das dependências. *(D03 a D05 em `docs/DECISOES.md`.)*
+- [x] Criar README inicial. *(`README.md`.)*
+- [x] Criar .gitignore. *(`.gitignore`: segredos, IDEs, Maven, Node, Docker.)*
+- [x] Criar .env.example. *(`.env.example`, somente valores de exemplo.)*
+- [x] Registrar decisões arquiteturais. *(`docs/DECISOES.md`.)*
+
+**Critério de aceite:** Repositório organizado, ferramentas verificadas e decisões documentadas.
+
+**Evidências e observações:**
+- Estrutura criada e arquivos presentes na raiz (`README.md`, `.gitignore`, `.env.example`, `ACOMPANHAMENTO.md`).
+- Verificação de versões feita por pesquisa: Spring Boot 3.x sem suporte open source (ver D03).
+- Nenhum commit feito: aguardando sua autorização para o primeiro commit.
+
+---
+
+### ETAPA 1 — FUNDAÇÃO DO BACKEND — ✅ concluída (exceto Docker Compose, por decisão D09)
+
+- [x] Criar projeto Spring Boot. *(Spring Boot 4.2.0, `backend/`.)*
+- [x] Configurar Java 21. *(`java.version` 21, JDK 21.0.13.)*
+- [x] Adicionar dependências. *(webmvc, validation, data-jpa, flyway, actuator, postgresql; testes com starters de teste do Boot.)*
+- [x] Configurar PostgreSQL. *(instância dedicada na porta 5434, banco `korvia`, usuário `korvia_user`; D10.)*
+- [ ] ~~Configurar Docker Compose.~~ *Não aplicável: Docker fora do escopo (D09).*
+- [x] Configurar Flyway. *(`V1__baseline.sql` aplicada com sucesso.)*
+- [x] Criar endpoint de health check. *(`GET /actuator/health`, detalhes ocultos.)*
+- [x] Configurar perfis de ambiente. *(`dev` e `test`; configuração comum em `application.yml`.)*
+- [x] Validar execução local. *(`mvnw test`: 2 testes, 0 falhas.)*
+
+**Critério de aceite:** Aplicação inicia, conecta ao banco e migrations são executadas. **Atendido**, validado pelos testes de integração `HealthAndMigrationIntegrationTest`.
+
+**Evidências e observações:**
+- Comando executado: `backend\mvnw.cmd test` na pasta `backend/`. Resultado: `Tests run: 2, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
+- Migration aplicada: `Successfully applied 1 migration to schema "public", now at version v1`.
+- Aviso do Mockito sobre agente em futuras versões do JDK: não bloqueia; pendência na seção 5.
+
+---
+
+### ETAPA 2 — MODELAGEM E PERSISTÊNCIA — ⏳ não iniciada
+
+- [ ] Criar entidade User.
+- [ ] Criar entidade Project.
+- [ ] Criar entidade ProjectMember.
+- [ ] Criar entidade Task.
+- [ ] Criar enums.
+- [ ] Criar migrations.
+- [ ] Criar repositories.
+- [ ] Definir índices e restrições.
+- [ ] Testar relacionamentos e persistência.
+
+**Critério de aceite:** Estrutura relacional criada por migrations e validada por testes.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 3 — AUTENTICAÇÃO E AUTORIZAÇÃO — ⏳ não iniciada
+
+- [ ] Implementar cadastro.
+- [ ] Implementar login.
+- [ ] Configurar Spring Security.
+- [ ] Implementar estratégia de token ou sessão.
+- [ ] Configurar hash de senha.
+- [ ] Implementar papéis globais.
+- [ ] Proteger endpoints.
+- [ ] Testar acesso permitido e negado.
+- [ ] Documentar configuração de segurança.
+
+**Critério de aceite:** Endpoints protegidos e testes comprovam as permissões.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 4 — PROJETOS E MEMBROS — ⏳ não iniciada
+
+- [ ] Criar DTOs de projeto.
+- [ ] Implementar criação e consulta.
+- [ ] Implementar edição.
+- [ ] Implementar arquivamento.
+- [ ] Implementar inclusão de membros.
+- [ ] Implementar remoção de membros.
+- [ ] Validar papéis dentro do projeto.
+- [ ] Aplicar regras de acesso.
+- [ ] Criar testes unitários e de integração.
+
+**Critério de aceite:** Projetos e membros são gerenciados respeitando autorização.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 5 — GERENCIAMENTO DE TAREFAS — ⏳ não iniciada
+
+- [ ] Implementar criação de tarefas.
+- [ ] Implementar consulta de tarefas.
+- [ ] Implementar edição e arquivamento.
+- [ ] Implementar atribuição de responsável.
+- [ ] Implementar prioridades.
+- [ ] Implementar prazos.
+- [ ] Implementar filtros e pesquisa.
+- [ ] Implementar paginação e ordenação.
+- [ ] Validar transições de status.
+- [ ] Implementar controle otimista de concorrência.
+- [ ] Criar testes das regras de negócio.
+
+**Critério de aceite:** Tarefas funcionam com regras de negócio e autorização no backend.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 6 — QUADRO KANBAN — ⏳ não iniciada
+
+- [ ] Criar layout de colunas.
+- [ ] Carregar tarefas por status.
+- [ ] Criar cartões.
+- [ ] Implementar movimentação entre colunas.
+- [ ] Integrar alteração de status com a API.
+- [ ] Tratar falhas na atualização.
+- [ ] Adicionar alternativa acessível ao arrastar e soltar.
+- [ ] Aplicar cores semânticas suaves.
+- [ ] Validar responsividade.
+
+**Critério de aceite:** Movimentações persistem no backend e respeitam as regras de transição.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 7 — COMENTÁRIOS E COLABORAÇÃO — ⏳ não iniciada
+
+- [ ] Implementar criação de comentários.
+- [ ] Implementar listagem por tarefa.
+- [ ] Exibir autor e data.
+- [ ] Implementar regras de edição e exclusão.
+- [ ] Atualizar interface após novos comentários.
+- [ ] Criar testes de autorização.
+
+**Critério de aceite:** Usuários autorizados colaboram nas tarefas e o histórico é consistente.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 8 — NOTIFICAÇÕES — ⏳ não iniciada
+
+- [ ] Criar entidade de notificações.
+- [ ] Criar migration.
+- [ ] Notificar atribuição de tarefa.
+- [ ] Notificar comentários relevantes.
+- [ ] Criar alerta de prazo próximo.
+- [ ] Listar notificações.
+- [ ] Marcar como lida.
+- [ ] Evitar duplicidade.
+- [ ] Testar geração e leitura.
+
+**Critério de aceite:** Notificações internas são geradas e consultadas corretamente.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 9 — AUDITORIA — ⏳ não iniciada
+
+- [ ] Criar entidade de auditoria.
+- [ ] Criar migration.
+- [ ] Registrar criação e edição de projetos.
+- [ ] Registrar alterações de tarefas.
+- [ ] Registrar mudanças de responsável e status.
+- [ ] Registrar ator e horário.
+- [ ] Proteger registros contra alteração indevida.
+- [ ] Garantir que dados sensíveis não sejam registrados.
+- [ ] Criar endpoint de histórico.
+
+**Critério de aceite:** Ações relevantes são rastreáveis e registros não expõem dados sensíveis.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 10 — DASHBOARD — ⏳ não iniciada
+
+- [ ] Definir fórmulas dos indicadores.
+- [ ] Implementar total de projetos ativos.
+- [ ] Implementar tarefas por status.
+- [ ] Implementar tarefas atrasadas.
+- [ ] Implementar tarefas concluídas por período.
+- [ ] Implementar distribuição por prioridade.
+- [ ] Criar filtros por projeto e período.
+- [ ] Validar resultados com dados de teste.
+
+**Critério de aceite:** Indicadores refletem os dados persistidos e informam o período analisado.
+
+**Evidências e observações:**
+
+---
+
+### ETAPA 11 — QUALIDADE E ENTREGA — ⏳ não iniciada
+
+- [ ] Completar testes unitários.
+- [ ] Completar testes de integração.
+- [ ] Configurar Swagger/OpenAPI.
+- [ ] Configurar logs estruturados.
+- [ ] Configurar tratamento global de exceções.
+- [ ] Revisar segurança e permissões.
+- [ ] Configurar Docker Compose completo.
+- [ ] Configurar GitHub Actions.
+- [ ] Criar README final.
+- [ ] Adicionar imagens reais da aplicação.
+- [ ] Validar instalação seguindo o README.
+- [ ] Preparar demonstração do projeto.
+
+**Critério de aceite:** Outra pessoa consegue configurar, executar e testar o projeto seguindo a documentação.
+
+**Evidências e observações:**
+
+---
+
+## 3. Registro de sessões de desenvolvimento
+
+### Sessão 01
+
+- **Data:** 2026-12-17
+- **Etapa trabalhada:** 0 — Preparação
+- **Objetivo:** verificar ferramentas, criar a estrutura do repositório, registrar decisões técnicas e criar o acompanhamento.
+- **Arquivos criados:** `.gitignore`, `.env.example`, `README.md`, `ACOMPANHAMENTO.md`, `docs/DECISOES.md`, `docs/assets/korvia-logo.svg`.
+- **O que foi concluído:** itens 1 a 8 da Etapa 0. Pesquisa de versões estáveis (Spring Boot, Vite, React).
+- **Testes executados e resultados:** verificação de versões das ferramentas (ver seção 5). Não há código de aplicação ainda, portanto não há testes.
+- **Problemas encontrados:** Docker Desktop instalado mas não iniciado; Maven e psql não instalados; Spring Boot 3.x sem suporte open source.
+- **Decisões técnicas:** D01 a D08 em `docs/DECISOES.md`.
+- **Próxima ação:** aprovação da Etapa 0 e início da Etapa 1.
+
+---
+
+### Sessão 02
+
+- **Data:** 2026-12-17
+- **Etapa trabalhada:** 1 — Fundação do backend
+- **Objetivo:** criar o backend Spring Boot, configurar PostgreSQL, Flyway, perfis e health check, sem Docker.
+- **Arquivos criados ou alterados:** `backend/pom.xml`, `backend/src/main/resources/application.yml`, `application-dev.yml`, `application-test.yml`, `db/migration/V1__baseline.sql`, `backend/src/test/java/com/korvia/backend/HealthAndMigrationIntegrationTest.java`, `.env` (local, ignorado), `.env.example` (atualizado), `docs/DECISOES.md`, `ACOMPANHAMENTO.md`.
+- **O que foi concluído:** projeto Spring Boot 4.2.0 compilando; instância PostgreSQL dedicada na porta 5434 com usuário e dois bancos; perfis `dev` e `test`; migration `V1`; health check.
+- **Testes executados e resultados:** `backend\mvnw.cmd test`: 2 testes, 0 falhas, 0 erros, `BUILD SUCCESS`.
+- **Problemas encontrados:** (1) variáveis `DB_*` de outro projeto no ambiente do usuário sobrescreviam o `.env`; resolvido com prefixo `KORVIA_` (D11). (2) Senha do `postgres` da instalação existente era desconhecida; resolvido com instância nova (D10). (3) Testes gerados pelo Spring Initializr dependiam de Testcontainers; removidos (D09).
+- **Decisões técnicas:** D03 (atualizada para 4.2.0), D09 a D14.
+- **Próxima ação:** aprovar a Etapa 1 e iniciar a Etapa 2.
+
+---
+
+## 4. Registro de decisões técnicas
+
+Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
+
+---
+
+## 5. Registro de problemas e pendências
+
+| Problema | Etapa | Prioridade | Status | Solução |
+|---|---|---|---|---|
+| Docker Desktop iniciado por mim no início da sessão (comando `Start-Process`). Pode ainda estar aberto | 1 | Baixa | Pendente | Fechar manualmente, se desejar. Nenhum container foi criado. |
+| Docker Compose não será usado | 1 | Média | Resolvido por decisão | D09. Itens correspondentes marcados como não aplicáveis. |
+| Instância PostgreSQL do Korvia (porta 5434) não é serviço do Windows: não inicia com o PC | 1 | Média | Aberto | Iniciar antes de rodar os testes: `"C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe" -D "C:\Users\ROMULO\korvia-pgdata" -o "-p 5434" -l "C:\Users\ROMULO\korvia-pgdata\server.log" start`. Parar: trocar `start` por `stop`. Senha do superusuário em `POSTGRES_ADMIN_PASSWORD` no `.env`. |
+| Variáveis `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` definidas no ambiente do usuário por outro projeto | 1 | Média | Resolvido | Korvia usa prefixo `KORVIA_` (D11). Variáveis globais não foram alteradas; o usuário pode revisá-las. |
+| Maven não instalado no PATH | 1 | Baixa | Resolvido | Uso do Maven Wrapper (`backend\mvnw.cmd`). |
+| Mockito avisa sobre agente de inicialização em futuras versões do JDK | 1 | Baixa | Aberto | Não bloqueia. Ao atualizar o JDK, configurar o agente no `pom.xml`. |
+| Spring Boot 3.x sem suporte open source | 1 | Alta | Resolvido por decisão | Adotado Spring Boot 4.2.0 (D03). |
+| Versão exata do React 19 não confirmada | 6 | Baixa | Aberto | Verificar no npm ao iniciar a Etapa 6 (D05). |
+| Node 26 instalado; Vite 8 exige Node 20.19+ ou 22.12+ | 6 | Baixa | Aberto | Compatível. Recomendado fixar Node LTS no `engines` do `package.json`. |
+| Logo em rascunho | 6 | Baixa | Aberto | Revisão visual do símbolo quando a interface existir. |
+
+---
+
+## 6. Checklist de identidade visual
+
+### Direção geral
+
+- [ ] Interface profissional e corporativa.
+- [ ] Fundo branco ou cinza muito claro.
+- [ ] Sidebar grafite ou neutra.
+- [ ] Cards brancos.
+- [ ] Bordas cinza claro.
+- [ ] Tipografia consistente e legível.
+- [ ] Ícones discretos e padronizados.
+- [ ] Botões em tons neutros.
+- [ ] Sem gradientes chamativos.
+- [ ] Sem excesso de sombras ou cores.
+
+### Kanban
+
+- [ ] Backlog com cinza suave.
+- [ ] To Do com azul suave.
+- [ ] In Progress com âmbar suave.
+- [ ] In Review com roxo suave.
+- [ ] Done com verde suave.
+- [ ] Cores aplicadas com consistência.
+- [ ] Texto com contraste adequado.
+- [ ] Status compreensíveis sem depender apenas da cor.
+
+### Usabilidade
+
+- [ ] Layout responsivo.
+- [ ] Estados de carregamento.
+- [ ] Estados vazios.
+- [ ] Mensagens de erro claras.
+- [ ] Confirmação de ações destrutivas.
+- [ ] Foco visível.
+- [ ] Navegação por teclado.
+- [ ] Formulários acessíveis.
+
+---
+
+## 7. Definição de pronto por funcionalidade
+
+Uma funcionalidade só é marcada como concluída quando:
+
+- [ ] O fluxo principal funciona.
+- [ ] As regras de negócio estão no backend.
+- [ ] A autorização foi validada.
+- [ ] Entradas inválidas são tratadas.
+- [ ] Erros são apresentados de forma compreensível.
+- [ ] Existem testes relevantes.
+- [ ] A interface apresenta estados de carregamento, sucesso e erro, quando aplicável.
+- [ ] A documentação foi atualizada.
+
+---
+
+## 8. Resumo de progresso
+
+| Etapa | Status | Data de conclusão |
+|---|---|---|
+| 0. Preparação | ✅ Concluída (aguarda aprovação) | 2026-12-17 |
+| 1. Fundação backend | ✅ Concluída (Docker Compose fora do escopo, D09) | 2026-12-17 |
+| 2. Modelagem | ⏳ Não iniciada | |
+| 3. Autenticação | ⏳ Não iniciada | |
+| 4. Projetos e membros | ⏳ Não iniciada | |
+| 5. Tarefas | ⏳ Não iniciada | |
+| 6. Kanban | ⏳ Não iniciada | |
+| 7. Comentários | ⏳ Não iniciada | |
+| 8. Notificações | ⏳ Não iniciada | |
+| 9. Auditoria | ⏳ Não iniciada | |
+| 10. Dashboard | ⏳ Não iniciada | |
+| 11. Entrega | ⏳ Não iniciada | |
+
+---
+
+**Regra final:** não marcar itens como concluídos apenas com base em código gerado. Validar execução, testes e comportamento real da aplicação.

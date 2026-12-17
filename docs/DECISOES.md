@@ -1,0 +1,20 @@
+# Registro de decisões técnicas — Korvia
+
+Cada decisão tem data, justificativa e impacto. Quando uma decisão mudar, **não apague a antiga**: adicione uma nova linha referenciando a anterior.
+
+| # | Data | Decisão | Justificativa | Impacto |
+|---|---|---|---|---|
+| D01 | 2026-12-17 | Monorepo com pastas `backend/` e `frontend/` | Um único repositório facilita versionar API e interface juntas, e é o formato mais simples para portfólio. | Estrutura de pastas e CI únicos. |
+| D02 | 2026-12-17 | Backend como **monólito modular** | Microserviços aumentariam complexidade sem benefício para o escopo. Módulos separados por domínio (auth, projects, tasks, comments, notifications, audit, dashboard). | Limites claros entre pacotes; regras no Service. |
+| D03 | 2026-12-17 | **Spring Boot 4.2.0** (GA atual, confirmada no Spring Initializr) em vez de 3.x. *Atualiza a versão 4.1.x prevista inicialmente.* | O Spring Boot 3.x deixou o suporte open source (última versão 3.5.16, de 25/06/2026). Java 21 continua compatível. | Starters modulares na linha 4 (ex.: `spring-boot-starter-webmvc`, `spring-boot-starter-flyway`). |
+| D09 | 2026-12-17 | **Sem Docker** no ambiente de desenvolvimento | Decisão do responsável pelo projeto. | Docker Compose e Testcontainers saem do escopo. Os testes de integração usam PostgreSQL real. Os itens correspondentes da Etapa 1 e 11 ficam marcados como "não aplicável" com justificativa. |
+| D10 | 2026-12-17 | **Instância PostgreSQL dedicada** ao Korvia, em `C:\Users\ROMULO\korvia-pgdata`, porta **5434** | Os servidores PostgreSQL 16 (porta 5433) e 17 (porta 5432) já existentes não foram alterados, porque redefinir a senha do superusuário exigiria mudar a autenticação deles e reiniciar o serviço. | O servidor precisa ser iniciado manualmente após reinício do PC (ver ACOMPANHAMENTO.md, seção 5). |
+| D11 | 2026-12-17 | Variáveis de ambiente do Korvia com prefixo **`KORVIA_`** | Foram encontradas variáveis `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` no ambiente do usuário, de outro projeto, que sobrescreviam o `.env` e causaram falha de autenticação. | Nenhuma variável global foi alterada. |
+| D12 | 2026-12-17 | Testes de integração contra **PostgreSQL real** (banco `korvia_test`, perfil `test`) | Testar com o mesmo motor de produção evita diferenças de comportamento que um banco em memória (H2) poderia esconder. Sem Docker, Testcontainers não é uma opção. | Os testes dependem da instância local estar rodando e dos bancos existirem. |
+| D13 | 2026-12-17 | **Lombok e Spring Security não incluídos na Etapa 1** | Lombok não é necessário para entender o código, e o Security sem configuração bloquearia o health check. Security e OAuth2 entram na Etapa 3. | `pom.xml` enxuto. |
+| D14 | 2026-12-17 | Flyway com `V1__baseline.sql` (sem tabelas de negócio) e `ddl-auto: validate` | O schema é responsabilidade exclusiva das migrations. A V1 prova que o Flyway executa; as tabelas entram na Etapa 2. | Qualquer mudança de schema exige nova migration, nunca edição de uma já aplicada. |
+| D04 | 2026-12-17 | **Vite 8** (Node.js 22.12+ ou 20.19+) | Vite 8 é a versão major atual e estável. O ambiente tem Node 26, compatível. | Recomendado fixar Node LTS no `engines` do `package.json` na Etapa 6. |
+| D05 | 2026-12-17 | **React 19.x** (versão exata verificada no npm na Etapa 6) | As fontes consultadas divergem sobre o patch mais recente; a versão exata deve ser conferida antes de fixar. | Pendência registrada em ACOMPANHAMENTO.md. |
+| D06 | 2026-12-17 | Identidade visual: **corvo** em grafite sobre fundo cinza muito claro | Pedido do responsável pelo projeto. Símbolo neutro, combina com a paleta sóbria. | Logo em `docs/assets/korvia-logo.svg`. Rascunho a revisar. |
+| D07 | 2026-12-17 | Configuração por variáveis de ambiente, com `.env.example` versionado e `.env` ignorado pelo Git | Evita vazamento de segredos no repositório. | Nenhum segredo real pode ser commitado. |
+| D08 | 2026-12-17 | Paleta neutra; cores semânticas apenas no Kanban (BACKLOG cinza, TODO azul, IN_PROGRESS âmbar, IN_REVIEW roxo, DONE verde) | Requisito do documento de especificação. | Tokens de cor definidos na Etapa 6. |

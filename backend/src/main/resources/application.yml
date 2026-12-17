@@ -1,0 +1,29 @@
+# Configuração comum a todos os perfis.
+# Segredos e credenciais NUNCA ficam aqui: vêm de variáveis de ambiente ou do arquivo .env (ignorado pelo Git).
+spring:
+  config:
+    # Lê o .env da raiz (ignorado pelo Git). Opcional: se não existir, usa variáveis de ambiente.
+    import: optional:file:../.env[.properties]
+  application:
+    name: korvia-backend
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false          # evita carregar dados no fim da requisição (boa prática de performance)
+    hibernate:
+      ddl-auto: validate         # o schema é controlado pelo Flyway, nunca pelo Hibernate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info     # só o necessário é exposto
+  endpoint:
+    health:
+      show-details: never        # detalhes internos não são públicos

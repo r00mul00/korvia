@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Korvia — símbolo de corvo">
+  <title>Korvia</title>
+  <!-- Fundo: quadrado arredondado em cinza muito claro (identidade neutra) -->
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#f3f4f6"/>
+  <!-- Corvo em perfil, grafite escuro -->
+  <path fill="#1f2328" d="M30 24C30 17 36 13 42 13C47 13 50 16 50 19L60 23L50 27C49 29 48 30 46 31C47 36 45 40 40 42C37 46 34 50 30 52L14 58L20 48C24 46 26 42 26 40C26 34 28 28 30 24Z"/>
+  <!-- Olho -->
+  <circle cx="44" cy="19" r="1.8" fill="#f3f4f6"/>
+</svg>

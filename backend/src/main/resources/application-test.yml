@@ -1,0 +1,7 @@
+# Perfil dos testes de integração. Usa o banco korvia_test na mesma instância local,
+# para testar com o mesmo motor do ambiente real, sem Docker.
+spring:
+  datasource:
+    url: ${KORVIA_TEST_DB_URL:jdbc:postgresql://localhost:5434/korvia_test}
+    username: ${KORVIA_DB_USERNAME:korvia_user}
+    password: ${KORVIA_DB_PASSWORD}
