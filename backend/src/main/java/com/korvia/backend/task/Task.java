@@ -1,5 +1,6 @@
 package com.korvia.backend.task;
 
+import com.korvia.backend.common.ConflictException;
 import com.korvia.backend.project.Project;
 import com.korvia.backend.user.User;
 import jakarta.persistence.Column;
@@ -101,12 +102,47 @@ public class Task {
      * Não valida transições: isso será feito pelo Service na Etapa 5.
      */
     public void changeStatus(TaskStatus newStatus) {
+        if (newStatus == this.status) {
+            return; // mesmo status: nada a fazer
+        }
+        if (!this.status.canTransitionTo(newStatus)) {
+            throw new ConflictException(
+                    "Não é possível mover a tarefa de " + this.status + " para " + newStatus + ".");
+        }
         this.status = newStatus;
         this.completedAt = (newStatus == TaskStatus.DONE) ? Instant.now() : null;
     }
 
     public void assignTo(User newAssignee) {
         this.assignee = newAssignee;
+    }
+
+    /** Edição dos dados. Status e responsável têm métodos próprios, com as suas regras. */
+    public void updateDetails(String title, String description, TaskPriority priority, LocalDate dueDate) {
+        this.title = title.trim();
+        this.description = description;
+        this.priority = priority;
+        this.dueDate = dueDate;
+    }
+
+    /** Arquivamento: a tarefa deixa de aparecer nas listagens padrão, mas o registro é preservado. */
+    public void archive() {
+        if (this.archivedAt == null) {
+            this.archivedAt = Instant.now();
+        }
+    }
+
+    public boolean isArchived() {
+        return archivedAt != null;
+    }
+
+    public boolean isOpen() {
+        return status != TaskStatus.DONE;
+    }
+
+    /** Atrasada: não concluída e com prazo anterior a hoje (definição da especificação). */
+    public boolean isOverdueOn(LocalDate today) {
+        return isOpen() && dueDate != null && dueDate.isBefore(today);
     }
 
     public UUID getId() {

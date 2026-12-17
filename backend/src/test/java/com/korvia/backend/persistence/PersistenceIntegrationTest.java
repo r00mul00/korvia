@@ -133,11 +133,15 @@ class PersistenceIntegrationTest {
         Task task = taskRepository.saveAndFlush(
                 new Task(project, "Tarefa", null, owner, TaskPriority.MEDIUM, null));
 
+        // Caminho válido até DONE: BACKLOG -> TODO -> IN_PROGRESS -> IN_REVIEW -> DONE.
+        task.changeStatus(TaskStatus.TODO);
+        task.changeStatus(TaskStatus.IN_PROGRESS);
+        task.changeStatus(TaskStatus.IN_REVIEW);
         task.changeStatus(TaskStatus.DONE);
         taskRepository.saveAndFlush(task);
         assertThat(taskRepository.findById(task.getId()).orElseThrow().getCompletedAt()).isNotNull();
 
-        task.changeStatus(TaskStatus.IN_PROGRESS);
+        task.changeStatus(TaskStatus.IN_REVIEW);
         taskRepository.saveAndFlush(task);
         assertThat(taskRepository.findById(task.getId()).orElseThrow().getCompletedAt()).isNull();
     }

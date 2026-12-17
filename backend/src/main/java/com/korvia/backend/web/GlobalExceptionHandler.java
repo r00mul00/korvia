@@ -6,6 +6,7 @@ import com.korvia.backend.common.ConflictException;
 import com.korvia.backend.common.ValidationRuleException;
 import com.korvia.backend.project.ProjectMemberNotFoundException;
 import com.korvia.backend.project.ProjectNotFoundException;
+import com.korvia.backend.task.TaskNotFoundException;
 import com.korvia.backend.user.EmailAlreadyRegisteredException;
 import com.korvia.backend.user.UserNotFoundException;
 import org.springframework.data.core.PropertyReferenceException;
@@ -75,6 +76,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiError> handleConflictRule(ConflictException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(TaskNotFoundException.class)
+    public ResponseEntity<ApiError> handleTaskNotFound(TaskNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }
 
     @ExceptionHandler({ProjectNotFoundException.class, ProjectMemberNotFoundException.class})

@@ -8,7 +8,7 @@
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
-**Próxima ação:** revisar a Etapa 4 e autorizar a Etapa 5 (gerenciamento de tarefas).
+**Próxima ação:** revisar a Etapa 5 e autorizar a Etapa 6 (frontend: base, login e Kanban).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -145,19 +145,28 @@
 
 ---
 
-### ETAPA 5 — GERENCIAMENTO DE TAREFAS — ⏳ não iniciada
+### ETAPA 5 — GERENCIAMENTO DE TAREFAS — ✅ concluída (aguarda revisão)
 
-- [ ] Implementar criação de tarefas.
-- [ ] Implementar consulta de tarefas.
-- [ ] Implementar edição e arquivamento.
-- [ ] Implementar atribuição de responsável.
-- [ ] Implementar prioridades.
-- [ ] Implementar prazos.
-- [ ] Implementar filtros e pesquisa.
-- [ ] Implementar paginação e ordenação.
-- [ ] Validar transições de status.
-- [ ] Implementar controle otimista de concorrência.
-- [ ] Criar testes das regras de negócio.
+- [x] Implementar criação de tarefas. *(`POST /api/projects/{id}/tasks`, nasce em BACKLOG com criador registrado.)*
+- [x] Implementar consulta de tarefas. *(`GET /api/tasks/{id}` e listagem paginada do projeto.)*
+- [x] Implementar edição e arquivamento. *(`PUT /api/tasks/{id}`; `DELETE` arquiva, só criador ou gerente.)*
+- [x] Implementar atribuição de responsável. *(`PATCH /api/tasks/{id}/assignee`; precisa ser membro ativo.)*
+- [x] Implementar prioridades. *(LOW, MEDIUM, HIGH, CRITICAL; filtro e edição.)*
+- [x] Implementar prazos. *(`dueDate` opcional; campo `overdue` calculado na resposta.)*
+- [x] Implementar filtros e pesquisa. *(status, prioridade, responsável e título sem diferenciar maiúsculas; `%` e `_` tratados como texto.)*
+- [x] Implementar paginação e ordenação. *(ordenação só por título, prazo, criação e atualização, D37.)*
+- [x] Validar transições de status. *(tabela completa em `TaskStatus`, D40; pulo de coluna responde 409.)*
+- [~] Implementar controle otimista de concorrência. *(`@Version` presente e incrementa a cada edição, testado. **Falta** o teste de conflito entre duas transações, que existe para projetos e ainda não foi escrito para tarefas.)*
+- [x] Criar testes das regras de negócio. *(`TaskStatusTransitionTest`, 24 testes puros; `TaskIntegrationTest`, 19 testes de API.)*
+
+**Critério de aceite:** Tarefas são criadas, movidas e filtradas, com regras de transição validadas no backend. **Atendido**, exceto o teste de conflito de concorrência de tarefas (pendência listada abaixo).
+
+**Evidências e observações:**
+- Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 105, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
+- Regras de acesso: não-membro recebe 404 (a tarefa "não existe" para ele); membro que não é criador nem gerente recebe 403 ao arquivar.
+- Regras de estado: tarefa ou projeto arquivado recusa edição (409); responsável fora do projeto ou desativado recusa (400).
+- Problemas encontrados e corrigidos: (1) título nulo chegava ao Postgres sem tipo e gerava `lower(bytea)`; o service agora sempre envia um padrão (`%` quando não há filtro). (2) testes de pesquisa enviavam `%` e acentos na URL e davam lista vazia; passei a usar `.param(...)`, que é o correto para testar filtros.
+- Pendências: teste de conflito de concorrência para tarefas; a mesma pendência de HTTP 409 ponta a ponta da Etapa 4.
 
 **Critério de aceite:** Tarefas funcionam com regras de negócio e autorização no backend.
 
@@ -316,6 +325,17 @@
 
 ---
 
+### Sessão 07 — Etapa 5: tarefas
+
+- **Data:** 2026-12-19
+- **Etapa trabalhada:** 5 — Gerenciamento de tarefas
+- **Objetivo:** criar, consultar, editar, arquivar e atribuir tarefas; validar transições do Kanban; filtrar, pesquisar e ordenar.
+- **Arquivos criados ou alterados:** `task/` (TaskStatus, Task, TaskRepository, TaskService, TaskController, TaskFilter, TaskNotFoundException, dto/); `web/GlobalExceptionHandler` (404 de tarefa); testes `TaskStatusTransitionTest` e `TaskIntegrationTest`; ajuste em `PersistenceIntegrationTest` (o caminho até DONE agora passa pelas colunas intermediárias); `docs/DECISOES.md` (D40 a D43); `ACOMPANHAMENTO.md`.
+- **Testes executados e resultados:** `backend\mvnw.cmd test`: 105 testes, 0 falhas, 0 erros.
+- **Problemas encontrados e corrigidos:** título nulo na consulta (`lower(bytea)`); testes de filtro com caracteres especiais na URL; erro de compilação por import de `Sort.Direction`.
+- **Pendências:** teste de conflito de concorrência para tarefas; HTTP 409 ponta a ponta (também da Etapa 4).
+- **Próxima ação:** revisar a Etapa 5 e autorizar a Etapa 6.
+
 ### Sessão 06 — Etapa 4: projetos e membros
 
 - **Data:** 2026-12-19
@@ -446,7 +466,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 2. Modelagem | ✅ Concluída (aguarda revisão) | 2026-12-18 |
 | 3. Autenticação | ✅ Concluída (aguarda revisão) | 2026-12-18 |
 | 4. Projetos e membros | ✅ Concluída (aguarda revisão) | 2026-12-19 |
-| 5. Tarefas | ⏳ Não iniciada | |
+| 5. Tarefas | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Kanban | ⏳ Não iniciada | |
 | 7. Comentários | ⏳ Não iniciada | |
 | 8. Notificações | ⏳ Não iniciada | |
