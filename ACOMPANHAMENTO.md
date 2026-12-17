@@ -4,11 +4,11 @@
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 1 — Fundação do backend (**concluída**, exceto o Docker Compose, que saiu do escopo por decisão sua, ver D09).
+**Etapa atual:** Etapa 2 — Modelagem e persistência (**concluída**, aguardando sua revisão).
 
-**Evidência:** `mvnw test` com 2 testes de integração passando (health check `UP` e migration `V1` aplicada no PostgreSQL). Detalhes na Sessão 02.
+**Evidência:** `mvnw test` com 11 testes passando (2 de integração da Etapa 1 e 9 de persistência da Etapa 2). Detalhes na Sessão 03.
 
-**Próxima ação:** aprovar a conclusão da Etapa 1 e autorizar o início da Etapa 2 (modelagem e persistência: entidades, enums e migrations das tabelas do domínio).
+**Próxima ação:** revisar a Etapa 2 e autorizar o início da Etapa 3 (autenticação e autorização: cadastro, login, Spring Security e JWT).
 
 ---
 
@@ -74,21 +74,25 @@
 
 ---
 
-### ETAPA 2 — MODELAGEM E PERSISTÊNCIA — ⏳ não iniciada
+### ETAPA 2 — MODELAGEM E PERSISTÊNCIA — ✅ concluída (aguarda revisão)
 
-- [ ] Criar entidade User.
-- [ ] Criar entidade Project.
-- [ ] Criar entidade ProjectMember.
-- [ ] Criar entidade Task.
-- [ ] Criar enums.
-- [ ] Criar migrations.
-- [ ] Criar repositories.
-- [ ] Definir índices e restrições.
-- [ ] Testar relacionamentos e persistência.
+- [x] Criar entidade User. *(`user/User.java`, e-mail normalizado em minúsculas.)*
+- [x] Criar entidade Project. *(`project/Project.java`, com `@Version` e arquivamento por status.)*
+- [x] Criar entidade ProjectMember. *(`project/ProjectMember.java`, papel por projeto.)*
+- [x] Criar entidade Task. *(`task/Task.java`, com invariante de conclusão.)*
+- [x] Criar enums. *(`UserRole`, `ProjectStatus`, `ProjectRole`, `TaskStatus`, `TaskPriority`, gravados como texto.)*
+- [x] Criar migrations. *(`V2__create_users.sql`, `V3__create_projects.sql`, `V4__create_tasks.sql`.)*
+- [x] Criar repositories. *(`UserRepository`, `ProjectRepository`, `ProjectMemberRepository`, `TaskRepository`.)*
+- [x] Definir índices e restrições. *(UNIQUE, FK, CHECK e índices compostos e parciais; ver D17 e D20.)*
+- [x] Testar relacionamentos e persistência. *(`PersistenceIntegrationTest`, 9 testes.)*
 
-**Critério de aceite:** Estrutura relacional criada por migrations e validada por testes.
+**Critério de aceite:** Estrutura relacional criada por migrations e validada por testes. **Atendido**: o `ddl-auto: validate` confere o schema na inicialização e os testes verificam as restrições diretamente no banco.
 
 **Evidências e observações:**
+- Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 11, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
+- Migrations aplicadas no `korvia_test`: versão `v4`. O banco de desenvolvimento `korvia` será migrado na próxima inicialização da aplicação.
+- Restrições testadas: e-mail duplicado, membro duplicado no mesmo projeto, prazo anterior ao início, tarefa `DONE` sem data de conclusão (testada por SQL direto, contornando o domínio).
+- Não incluído nesta etapa, por pertencer a outras etapas: transições de status (Etapa 5), regra de que o responsável seja membro do projeto (Etapa 5) e tabelas de comentários, etiquetas, notificações e auditoria.
 
 ---
 
@@ -285,6 +289,20 @@
 
 ---
 
+### Sessão 03
+
+- **Data:** 2026-12-18
+- **Etapa trabalhada:** 2 — Modelagem e persistência
+- **Objetivo:** criar entidades, enums, migrations, repositórios e testes de persistência para usuários, projetos, membros e tarefas.
+- **Arquivos criados ou alterados:** migrations `V2`, `V3`, `V4`; `user/` (User, UserRole, UserRepository); `project/` (Project, ProjectMember, ProjectStatus, ProjectRole, repositórios); `task/` (Task, TaskStatus, TaskPriority, TaskRepository); `persistence/PersistenceIntegrationTest.java`; `docs/DECISOES.md` (D15 a D21); `ACOMPANHAMENTO.md`.
+- **O que foi concluído:** todos os itens da Etapa 2. Schema validado pelo Hibernate e restrições testadas no banco.
+- **Testes executados e resultados:** `backend\mvnw.cmd test`: 11 testes, 0 falhas, 0 erros. A migration `V2` a `V4` foi aplicada no banco de testes.
+- **Problemas encontrados:** nenhum bloqueante. Um teste foi escrito com a verificação de `completedAt` lida do cache do JPA (mesma instância), por isso a garantia de persistência real fica no teste de SQL direto.
+- **Decisões técnicas:** D15 a D21.
+- **Próxima ação:** revisar a Etapa 2 e autorizar a Etapa 3.
+
+---
+
 ## 4. Registro de decisões técnicas
 
 Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
@@ -368,7 +386,7 @@ Uma funcionalidade só é marcada como concluída quando:
 |---|---|---|
 | 0. Preparação | ✅ Concluída (aguarda aprovação) | 2026-12-17 |
 | 1. Fundação backend | ✅ Concluída (Docker Compose fora do escopo, D09) | 2026-12-17 |
-| 2. Modelagem | ⏳ Não iniciada | |
+| 2. Modelagem | ✅ Concluída (aguarda revisão) | 2026-12-18 |
 | 3. Autenticação | ⏳ Não iniciada | |
 | 4. Projetos e membros | ⏳ Não iniciada | |
 | 5. Tarefas | ⏳ Não iniciada | |

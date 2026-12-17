@@ -1,0 +1,13 @@
+package com.korvia.backend.task;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface TaskRepository extends JpaRepository<Task, UUID> {
+
+    List<Task> findAllByProjectIdAndStatus(UUID projectId, TaskStatus status);
+
+    List<Task> findAllByProjectId(UUID projectId);
+}
