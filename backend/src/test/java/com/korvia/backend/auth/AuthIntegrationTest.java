@@ -1,0 +1,298 @@
+package com.korvia.backend.auth;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.jayway.jsonpath.JsonPath;
+import com.korvia.backend.user.User;
+import com.korvia.backend.user.UserRepository;
+import com.korvia.backend.user.UserRole;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.http.MediaType;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+/**
+ * Testes de integração da Etapa 3: cadastro, login, renovação, logout e permissões,
+ * executados pela camada HTTP completa (filtros de segurança incluídos).
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class AuthIntegrationTest {
+
+    private static final String PASSWORD = "senhaForte123";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Test
+    void registerCreatesUserWithoutExposingPassword() throws Exception {
+        String email = newEmail();
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerBody(email)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void registerRejectsDuplicateEmailWithConflict() throws Exception {
+        String email = newEmail();
+        register(email);
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerBody(email)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    void registerRejectsInvalidInputWithFieldErrors() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"nao-e-email","password":"curta","fullName":"Teste"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.email").exists())
+                .andExpect(jsonPath("$.fieldErrors.password").exists());
+    }
+
+    @Test
+    void loginReturnsBearerTokens() throws Exception {
+        String email = newEmail();
+        register(email);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(email, PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+                .andExpect(jsonPath("$.expiresInSeconds").value(900));
+    }
+
+    @Test
+    void loginWithWrongPasswordReturnsGenericUnauthorized() throws Exception {
+        String email = newEmail();
+        register(email);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(email, "senhaErrada999")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("E-mail ou senha inválidos."));
+    }
+
+    @Test
+    void loginForUnknownEmailReturnsSameMessageAsWrongPassword() throws Exception {
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(newEmail(), PASSWORD)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("E-mail ou senha inválidos."));
+    }
+
+    @Test
+    void protectedEndpointWithoutTokenReturnsUnauthorizedJson() throws Exception {
+        mockMvc.perform(get("/api/users/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.path").value("/api/users/me"));
+    }
+
+    @Test
+    void authenticatedUserReadsOwnProfile() throws Exception {
+        String email = newEmail();
+        register(email);
+        String accessToken = login(email).accessToken();
+
+        mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
+    }
+
+    @Test
+    void regularUserCannotListUsers() throws Exception {
+        String email = newEmail();
+        register(email);
+        String accessToken = login(email).accessToken();
+
+        mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
+    @Test
+    void adminCanListUsers() throws Exception {
+        String adminEmail = newEmail();
+        userRepository.saveAndFlush(new User(adminEmail, passwordEncoder.encode(PASSWORD),
+                "Administrador de Teste", UserRole.ADMIN));
+        String accessToken = login(adminEmail).accessToken();
+
+        mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+    }
+
+    @Test
+    void tamperedAccessTokenIsRejected() throws Exception {
+        String email = newEmail();
+        register(email);
+        String accessToken = login(email).accessToken();
+        // Altera a assinatura: troca o último caractere.
+        String tampered = accessToken.substring(0, accessToken.length() - 1)
+                + (accessToken.endsWith("A") ? "B" : "A");
+
+        mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + tampered))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refreshRotatesTokenAndOldOneCannotBeReused() throws Exception {
+        String email = newEmail();
+        register(email);
+        TokenPair first = login(email);
+
+        TokenPair rotated = refresh(first.refreshToken());
+        assertThat(rotated.refreshToken()).isNotEqualTo(first.refreshToken());
+
+        // O refresh token antigo já foi consumido.
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(refreshBody(first.refreshToken())))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reuseOfRevokedTokenRevokesAllSessionsOfTheUser() throws Exception {
+        String email = newEmail();
+        register(email);
+        TokenPair session = login(email);
+        TokenPair rotated = refresh(session.refreshToken());
+
+        // Reuso do token antigo: possível roubo. Todas as sessões do usuário devem cair.
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(refreshBody(session.refreshToken())))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(refreshBody(rotated.refreshToken())))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logoutRevokesRefreshToken() throws Exception {
+        String email = newEmail();
+        register(email);
+        TokenPair session = login(email);
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(refreshBody(session.refreshToken())))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(refreshBody(session.refreshToken())))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void inactiveUserCannotLogin() throws Exception {
+        String email = newEmail();
+        User user = userRepository.saveAndFlush(new User(email, passwordEncoder.encode(PASSWORD),
+                "Usuário Inativo", UserRole.USER));
+        user.deactivate();
+        userRepository.saveAndFlush(user);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(email, PASSWORD)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // ----- auxiliares -----
+
+    private void register(String email) throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registerBody(email))).andExpect(status().isCreated());
+    }
+
+    private TokenPair login(String email) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(email, PASSWORD)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return toTokenPair(result);
+    }
+
+    private TokenPair refresh(String refreshToken) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(refreshBody(refreshToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return toTokenPair(result);
+    }
+
+    private static TokenPair toTokenPair(MvcResult result) throws Exception {
+        String json = result.getResponse().getContentAsString();
+        return new TokenPair(JsonPath.read(json, "$.accessToken"), JsonPath.read(json, "$.refreshToken"));
+    }
+
+    private static String registerBody(String email) {
+        return """
+                {"email":"%s","password":"%s","fullName":"Usuário de Teste"}
+                """.formatted(email, PASSWORD);
+    }
+
+    private static String loginBody(String email, String password) {
+        return """
+                {"email":"%s","password":"%s"}
+                """.formatted(email, password);
+    }
+
+    private static String refreshBody(String refreshToken) {
+        return """
+                {"refreshToken":"%s"}
+                """.formatted(refreshToken);
+    }
+
+    private static String newEmail() {
+        return "auth-" + UUID.randomUUID().toString().substring(0, 8) + "@korvia.test";
+    }
+
+    private record TokenPair(String accessToken, String refreshToken) {
+    }
+}

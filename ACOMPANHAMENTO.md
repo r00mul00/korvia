@@ -4,11 +4,11 @@
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 2 — Modelagem e persistência (**concluída**, aguardando sua revisão).
+**Etapa atual:** Etapa 3 — Autenticação e autorização (**concluída**, aguardando sua revisão).
 
-**Evidência:** `mvnw test` com 11 testes passando (2 de integração da Etapa 1 e 9 de persistência da Etapa 2). Detalhes na Sessão 03.
+**Evidência:** `mvnw test` com 36 testes passando (2 da Etapa 1, 9 da Etapa 2, 25 da Etapa 3). Detalhes na Sessão 04. Configuração de segurança em `docs/SEGURANCA.md`.
 
-**Próxima ação:** revisar a Etapa 2 e autorizar o início da Etapa 3 (autenticação e autorização: cadastro, login, Spring Security e JWT).
+**Próxima ação:** revisar a Etapa 3 e autorizar a Etapa 4 (projetos e membros). Antes da Etapa 6 (frontend), precisamos decidir onde o navegador guarda os tokens (ver limitações em `docs/SEGURANCA.md`).
 
 ---
 
@@ -96,21 +96,26 @@
 
 ---
 
-### ETAPA 3 — AUTENTICAÇÃO E AUTORIZAÇÃO — ⏳ não iniciada
+### ETAPA 3 — AUTENTICAÇÃO E AUTORIZAÇÃO — ✅ concluída (aguarda revisão)
 
-- [ ] Implementar cadastro.
-- [ ] Implementar login.
-- [ ] Configurar Spring Security.
-- [ ] Implementar estratégia de token ou sessão.
-- [ ] Configurar hash de senha.
-- [ ] Implementar papéis globais.
-- [ ] Proteger endpoints.
-- [ ] Testar acesso permitido e negado.
-- [ ] Documentar configuração de segurança.
+- [x] Implementar cadastro. *(`POST /api/auth/register`, papel USER.)*
+- [x] Implementar login. *(`POST /api/auth/login`, mensagem genérica em caso de falha.)*
+- [x] Configurar Spring Security. *(`config/SecurityConfig.java`: stateless, CORS restrito, regras de rota.)*
+- [x] Implementar estratégia de token ou sessão. *(JWT de 15 min + refresh token rotativo de 7 dias; D22 a D25.)*
+- [x] Configurar hash de senha. *(BCrypt.)*
+- [x] Implementar papéis globais. *(ADMIN e USER; claim `role` vira `ROLE_<papel>`.)*
+- [x] Proteger endpoints. *(Tudo exige login, exceto `/api/auth/**` e health; `GET /api/users` exige ADMIN.)*
+- [x] Testar acesso permitido e negado. *(`AuthIntegrationTest`, 15 testes.)*
+- [x] Documentar configuração de segurança. *(`docs/SEGURANCA.md`.)*
 
-**Critério de aceite:** Endpoints protegidos e testes comprovam as permissões.
+**Critério de aceite:** Endpoints protegidos e testes comprovam as permissões. **Atendido.**
 
 **Evidências e observações:**
+- Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 36, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
+- Testes de integração (MockMvc, rede de segurança completa): login, senha errada, usuário inexistente, token ausente, token adulterado, acesso de USER negado (403), acesso de ADMIN permitido, rotação, reuso que revoga sessões, logout e conta inativa.
+- Testes unitários (Mockito): falhas de login, reuso, expiração e corrida na renovação.
+- Validação manual: aplicação iniciada com o perfil `dev`, migrations V2 a V5 aplicadas no banco `korvia`, health `UP`, `/api/users/me` sem token retorna 401.
+- Limitações registradas em `docs/SEGURANCA.md`, seção 8. As principais: sem limite de tentativas de login (Etapa 11), sem endpoint para promover ADMIN, e a decisão de armazenamento do token no frontend (Etapa 6).
 
 ---
 
@@ -303,6 +308,23 @@
 
 ---
 
+### Sessão 04
+
+- **Data:** 2026-12-18
+- **Etapa trabalhada:** 3 — Autenticação e autorização
+- **Objetivo:** cadastro, login, renovação e logout com JWT e refresh token rotativo; Spring Security; papéis globais; testes de permissão.
+- **Arquivos criados ou alterados:** `pom.xml` (Security e OAuth2 resource server); `application.yml` (bloco `korvia`); `config/` (KorviaProperties, SecurityConfig, SecurityErrorHandler); `auth/` (AuthController, AuthService, TokenService, RefreshToken, RefreshTokenRepository, exceções, `dto/`); `user/` (UserController, UserService, UserResponse, UserNotFoundException, EmailAlreadyRegisteredException); `web/` (ApiError, GlobalExceptionHandler); migration `V5__create_refresh_tokens.sql`; testes `AuthIntegrationTest`, `AuthServiceTest`, `KorviaPropertiesTest`; `docs/SEGURANCA.md`; `docs/DECISOES.md` (D22 a D28); `ACOMPANHAMENTO.md`.
+- **O que foi concluído:** todos os itens da Etapa 3, com critério de aceite atendido.
+- **Testes executados e resultados:** `backend\mvnw.cmd test`: 36 testes, 0 falhas, 0 erros. Aplicação com perfil `dev` iniciada com sucesso.
+- **Problemas encontrados e corrigidos durante a etapa:**
+  1. Atualizações em massa do JPA (`UPDATE`) não atualizam entidades já carregadas. Teste de reuso falharia dentro da mesma transação. Corrigido com `clearAutomatically = true`.
+  2. Exceção que dispara rollback desfaria a revogação do reuso. Corrigido com `noRollbackFor`.
+  3. `ISSUER` precisou ser pública para a configuração de segurança usar.
+- **Decisões técnicas:** D22 a D28.
+- **Próxima ação:** revisar a Etapa 3 e autorizar a Etapa 4.
+
+---
+
 ## 4. Registro de decisões técnicas
 
 Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
@@ -320,6 +342,9 @@ Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
 | Maven não instalado no PATH | 1 | Baixa | Resolvido | Uso do Maven Wrapper (`backend\mvnw.cmd`). |
 | Mockito avisa sobre agente de inicialização em futuras versões do JDK | 1 | Baixa | Aberto | Não bloqueia. Ao atualizar o JDK, configurar o agente no `pom.xml`. |
 | Spring Boot 3.x sem suporte open source | 1 | Alta | Resolvido por decisão | Adotado Spring Boot 4.2.0 (D03). |
+| Onde o navegador guarda o access e o refresh token | 6 | Alta | Aberto | Decidir antes do frontend. Preferência: access token em memória e refresh token em cookie `HttpOnly`. Ver `docs/SEGURANCA.md`, seção 8. |
+| Sem limite de tentativas de login (força bruta) | 11 | Média | Aberto | Rate limiting na Etapa 11. |
+| Não há endpoint para promover usuário a ADMIN | 4 | Média | Aberto | Primeiro admin criado por SQL: `UPDATE users SET role = 'ADMIN' WHERE email = '...';`. Gestão de usuários pelo admin na Etapa 4 ou 11. |
 | Versão exata do React 19 não confirmada | 6 | Baixa | Aberto | Verificar no npm ao iniciar a Etapa 6 (D05). |
 | Node 26 instalado; Vite 8 exige Node 20.19+ ou 22.12+ | 6 | Baixa | Aberto | Compatível. Recomendado fixar Node LTS no `engines` do `package.json`. |
 | Logo em rascunho | 6 | Baixa | Aberto | Revisão visual do símbolo quando a interface existir. |
@@ -387,7 +412,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 0. Preparação | ✅ Concluída (aguarda aprovação) | 2026-12-17 |
 | 1. Fundação backend | ✅ Concluída (Docker Compose fora do escopo, D09) | 2026-12-17 |
 | 2. Modelagem | ✅ Concluída (aguarda revisão) | 2026-12-18 |
-| 3. Autenticação | ⏳ Não iniciada | |
+| 3. Autenticação | ✅ Concluída (aguarda revisão) | 2026-12-18 |
 | 4. Projetos e membros | ⏳ Não iniciada | |
 | 5. Tarefas | ⏳ Não iniciada | |
 | 6. Kanban | ⏳ Não iniciada | |
