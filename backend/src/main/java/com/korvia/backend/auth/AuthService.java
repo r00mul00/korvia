@@ -2,7 +2,6 @@ package com.korvia.backend.auth;
 
 import com.korvia.backend.auth.dto.LoginRequest;
 import com.korvia.backend.auth.dto.RegisterRequest;
-import com.korvia.backend.auth.dto.TokenResponse;
 import com.korvia.backend.user.EmailAlreadyRegisteredException;
 import com.korvia.backend.user.User;
 import com.korvia.backend.user.UserRepository;
@@ -46,7 +45,7 @@ public class AuthService {
     }
 
     @Transactional
-    public TokenResponse login(LoginRequest request) {
+    public IssuedTokens login(LoginRequest request) {
         User user = userRepository.findByEmail(normalizeEmail(request.email()))
                 .orElseThrow(InvalidCredentialsException::new);
         // Mesma mensagem para senha errada e conta inativa: não revelar detalhes da conta.
@@ -63,7 +62,7 @@ public class AuthService {
      * Sem essa regra, a exceção faria rollback e a revogação seria desfeita.
      */
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
-    public TokenResponse refresh(String rawRefreshToken) {
+    public IssuedTokens refresh(String rawRefreshToken) {
         Instant now = Instant.now();
         RefreshToken stored = refreshTokenRepository.findByTokenHash(TokenService.sha256Hex(rawRefreshToken))
                 .orElseThrow(InvalidRefreshTokenException::new);
@@ -94,7 +93,7 @@ public class AuthService {
                 .ifPresent(token -> refreshTokenRepository.revokeIfActive(token.getId(), Instant.now()));
     }
 
-    private TokenResponse issueTokens(User user) {
+    private IssuedTokens issueTokens(User user) {
         Instant now = Instant.now();
         String rawRefreshToken = tokenService.newRefreshTokenValue();
         refreshTokenRepository.save(new RefreshToken(
@@ -102,7 +101,7 @@ public class AuthService {
                 TokenService.sha256Hex(rawRefreshToken),
                 now.plus(tokenService.refreshTokenLifetime())));
         String accessToken = tokenService.issueAccessToken(user, now);
-        return TokenResponse.bearer(accessToken, rawRefreshToken, tokenService.accessTokenLifetimeSeconds());
+        return new IssuedTokens(accessToken, rawRefreshToken, tokenService.accessTokenLifetimeSeconds());
     }
 
     /** E-mail sempre em minúsculas, com espaços removidos, antes de qualquer consulta. */

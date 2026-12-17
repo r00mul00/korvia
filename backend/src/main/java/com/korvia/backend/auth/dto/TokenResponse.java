@@ -1,13 +1,15 @@
 package com.korvia.backend.auth.dto;
 
-/** Par de tokens devolvido no login e na renovação. */
+/**
+ * Resposta de login e renovação. Contém só o access token.
+ * O refresh token NÃO vai aqui: ele é enviado pelo servidor em cookie HttpOnly (decisão D29).
+ */
 public record TokenResponse(
         String accessToken,
-        String refreshToken,
         String tokenType,
         long expiresInSeconds) {
 
-    public static TokenResponse bearer(String accessToken, String refreshToken, long expiresInSeconds) {
-        return new TokenResponse(accessToken, refreshToken, "Bearer", expiresInSeconds);
+    public static TokenResponse bearer(String accessToken, long expiresInSeconds) {
+        return new TokenResponse(accessToken, "Bearer", expiresInSeconds);
     }
 }

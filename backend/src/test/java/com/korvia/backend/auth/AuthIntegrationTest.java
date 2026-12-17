@@ -2,6 +2,7 @@ package com.korvia.backend.auth;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,22 +11,24 @@ import com.jayway.jsonpath.JsonPath;
 import com.korvia.backend.user.User;
 import com.korvia.backend.user.UserRepository;
 import com.korvia.backend.user.UserRole;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 /**
- * Testes de integração da Etapa 3: cadastro, login, renovação, logout e permissões,
- * executados pela camada HTTP completa (filtros de segurança incluídos).
+ * Testes de integração da Etapa 3, pela camada HTTP completa (filtros de segurança incluídos).
+ * O refresh token trafega em cookie HttpOnly (D29), e os testes verificam esse comportamento.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -34,6 +37,7 @@ import java.util.UUID;
 class AuthIntegrationTest {
 
     private static final String PASSWORD = "senhaForte123";
+    private static final String COOKIE = AuthController.REFRESH_COOKIE;
 
     @Autowired
     private MockMvc mockMvc;
@@ -83,18 +87,23 @@ class AuthIntegrationTest {
     }
 
     @Test
-    void loginReturnsBearerTokens() throws Exception {
+    void loginReturnsAccessTokenInBodyAndRefreshTokenOnlyInHttpOnlyCookie() throws Exception {
         String email = newEmail();
         register(email);
 
-        mockMvc.perform(post("/api/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginBody(email, PASSWORD)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
-                .andExpect(jsonPath("$.expiresInSeconds").value(900));
+                .andExpect(jsonPath("$.expiresInSeconds").value(900))
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
+                .andReturn();
+
+        String setCookie = setCookieHeader(result);
+        assertThat(setCookie).startsWith(COOKIE + "=");
+        assertThat(setCookie).contains("HttpOnly", "Secure", "SameSite=Strict", "Path=/api/auth");
     }
 
     @Test
@@ -175,7 +184,7 @@ class AuthIntegrationTest {
     }
 
     @Test
-    void refreshRotatesTokenAndOldOneCannotBeReused() throws Exception {
+    void refreshRotatesCookieAndOldOneCannotBeReused() throws Exception {
         String email = newEmail();
         register(email);
         TokenPair first = login(email);
@@ -184,10 +193,15 @@ class AuthIntegrationTest {
         assertThat(rotated.refreshToken()).isNotEqualTo(first.refreshToken());
 
         // O refresh token antigo já foi consumido.
-        mockMvc.perform(post("/api/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshBody(first.refreshToken())))
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie(COOKIE, first.refreshToken())))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refreshWithoutCookieIsUnauthorized() throws Exception {
+        mockMvc.perform(post("/api/auth/refresh"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
     }
 
     @Test
@@ -198,32 +212,52 @@ class AuthIntegrationTest {
         TokenPair rotated = refresh(session.refreshToken());
 
         // Reuso do token antigo: possível roubo. Todas as sessões do usuário devem cair.
-        mockMvc.perform(post("/api/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshBody(session.refreshToken())))
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie(COOKIE, session.refreshToken())))
                 .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(post("/api/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshBody(rotated.refreshToken())))
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie(COOKIE, rotated.refreshToken())))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void logoutRevokesRefreshToken() throws Exception {
+    void logoutRevokesRefreshTokenAndClearsCookie() throws Exception {
         String email = newEmail();
         register(email);
         TokenPair session = login(email);
 
-        mockMvc.perform(post("/api/auth/logout")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshBody(session.refreshToken())))
-                .andExpect(status().isNoContent());
+        MvcResult logout = mockMvc.perform(post("/api/auth/logout")
+                        .cookie(new Cookie(COOKIE, session.refreshToken())))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        assertThat(setCookieHeader(logout)).contains("Max-Age=0");
 
-        mockMvc.perform(post("/api/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshBody(session.refreshToken())))
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie(COOKIE, session.refreshToken())))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logoutWithoutCookieStillSucceeds() throws Exception {
+        mockMvc.perform(post("/api/auth/logout"))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, org.hamcrest.Matchers.containsString("Max-Age=0")));
+    }
+
+    @Test
+    void corsAllowsConfiguredOriginWithCredentials() throws Exception {
+        mockMvc.perform(post("/api/auth/login")
+                        .header(HttpHeaders.ORIGIN, "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "content-type"))
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+    }
+
+    @Test
+    void corsRejectsUnknownOrigin() throws Exception {
+        mockMvc.perform(post("/api/auth/login")
+                        .header(HttpHeaders.ORIGIN, "https://site-malicioso.exemplo")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     @Test
@@ -259,16 +293,28 @@ class AuthIntegrationTest {
 
     private TokenPair refresh(String refreshToken) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshBody(refreshToken)))
+                        .cookie(new Cookie(COOKIE, refreshToken)))
                 .andExpect(status().isOk())
                 .andReturn();
         return toTokenPair(result);
     }
 
+    /** Access token vem do corpo; refresh token vem do cabeçalho Set-Cookie. */
     private static TokenPair toTokenPair(MvcResult result) throws Exception {
         String json = result.getResponse().getContentAsString();
-        return new TokenPair(JsonPath.read(json, "$.accessToken"), JsonPath.read(json, "$.refreshToken"));
+        String accessToken = JsonPath.read(json, "$.accessToken");
+        return new TokenPair(accessToken, extractCookieValue(setCookieHeader(result)));
+    }
+
+    private static String setCookieHeader(MvcResult result) {
+        return result.getResponse().getHeader(HttpHeaders.SET_COOKIE);
+    }
+
+    private static String extractCookieValue(String setCookie) {
+        String prefix = COOKIE + "=";
+        assertThat(setCookie).startsWith(prefix);
+        int end = setCookie.indexOf(';');
+        return setCookie.substring(prefix.length(), end < 0 ? setCookie.length() : end);
     }
 
     private static String registerBody(String email) {
@@ -281,12 +327,6 @@ class AuthIntegrationTest {
         return """
                 {"email":"%s","password":"%s"}
                 """.formatted(email, password);
-    }
-
-    private static String refreshBody(String refreshToken) {
-        return """
-                {"refreshToken":"%s"}
-                """.formatted(refreshToken);
     }
 
     private static String newEmail() {

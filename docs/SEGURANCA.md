@@ -7,10 +7,19 @@ Documento de referência para a Etapa 3. Descreve como a autenticação e a auto
 | Etapa | Endpoint | O que acontece |
 |---|---|---|
 | Cadastro | `POST /api/auth/register` | Cria conta com papel `USER`. A senha é guardada como hash BCrypt. |
-| Login | `POST /api/auth/login` | Devolve um **access token** (JWT, 15 min) e um **refresh token** (7 dias). |
-| Acesso | Qualquer rota protegida | Cliente envia `Authorization: Bearer <access token>`. |
-| Renovação | `POST /api/auth/refresh` | Troca o refresh token por um novo par. O antigo é revogado (rotação). |
-| Logout | `POST /api/auth/logout` | Revoga o refresh token. |
+| Login | `POST /api/auth/login` | Devolve o **access token** (JWT, 15 min) no corpo. Define o **refresh token** (7 dias) em cookie `HttpOnly`. |
+| Acesso | Qualquer rota protegida | Cliente envia `Authorization: Bearer <access token>`. O access token fica em memória no frontend. |
+| Renovação | `POST /api/auth/refresh` | Lê o refresh token do cookie e devolve um novo access token. O cookie é trocado por um novo (rotação). |
+| Logout | `POST /api/auth/logout` | Revoga o refresh token e apaga o cookie. |
+
+## 1.1 Armazenamento no navegador (decisão D29)
+
+| Token | Onde fica | Por quê |
+|---|---|---|
+| Access token | Memória do JavaScript (variável, não `localStorage`) | Não persiste em disco. Some ao recarregar a página, e aí o frontend renova a sessão pelo cookie. |
+| Refresh token | Cookie `korvia_refresh` com `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/auth` | O JavaScript não consegue ler. Não é enviado em requisições de outros sites nem às rotas de negócio. |
+
+Consequência para o frontend: toda requisição à API usa `credentials: 'include'` e, em desenvolvimento, passa pelo proxy do Vite (D31).
 
 ## 2. Tokens
 
@@ -23,6 +32,7 @@ Documento de referência para a Etapa 3. Descreve como a autenticação e a auto
 **Refresh token**
 - 256 bits aleatórios, codificados em Base64 URL.
 - No banco fica apenas o hash SHA-256 (tabela `refresh_tokens`). Quem lê o banco não consegue usar os tokens.
+- Trafega somente no cookie `HttpOnly`. Não aparece no corpo de nenhuma resposta.
 - Validade: `KORVIA_JWT_REFRESH_TOKEN_DAYS` (padrão 7).
 
 ## 3. Proteção contra reuso (detecção de roubo)
@@ -57,7 +67,8 @@ Papéis dentro de um projeto (`OWNER`, `MANAGER`, `MEMBER`) ficam em `project_me
 - **Rotas públicas:** `/api/auth/**`, `/actuator/health` e `/actuator/info`.
 - **Demais rotas:** exigem autenticação.
 - **Erros:** 401 e 403 seguem o mesmo formato `ApiError` dos demais erros.
-- **CORS:** restrito às origens de `KORVIA_CORS_ALLOWED_ORIGINS`. Sem credenciais.
+- **CORS:** restrito às origens de `KORVIA_CORS_ALLOWED_ORIGINS`, com credenciais liberadas para o cookie (D30). Nunca `*`.
+- **Proteção contra CSRF no refresh e no logout:** esses dois endpoints usam cookie, então o risco existe. Ele é reduzido por `SameSite=Strict` (o navegador não envia o cookie em requisição vinda de outro site) e por `Path=/api/auth`. Por isso o CSRF continua desligado para as demais rotas, que usam o cabeçalho `Authorization`.
 
 ## 7. Validação de configuração (fail-fast)
 
@@ -74,5 +85,5 @@ A aplicação não sobe se:
 | Não há endpoint para promover usuário a `ADMIN` | Primeiro administrador precisa ser criado por SQL | Gestão de usuários pelo próprio admin (Etapa 4 ou 11) |
 | Logout revoga só o refresh token | Access token continua válido até expirar (até 15 min) | Aceito pelo curto prazo. Lista de revogação não é necessária no MVP. |
 | Não há recuperação de senha | Usuário sem acesso precisa de intervenção manual | Só será feita se houver serviço de e-mail configurado (fora do MVP) |
-| Armazenamento do token no frontend | Token em `localStorage` pode ser lido por script malicioso (XSS) | Decidir na Etapa 6. Preferência: access token em memória e refresh token em cookie `HttpOnly`. |
+| XSS ainda pode usar o access token enquanto a página estiver aberta | Script malicioso faz requisições em nome do usuário durante a sessão | Aceito: validade curta (15 min) e o refresh token não é acessível ao script. Mitigação principal é evitar XSS no frontend (sem `dangerouslySetInnerHTML` com conteúdo não sanitizado). |
 | Senha limitada a 72 caracteres | Senhas longas são truncadas pelo BCrypt | Limite aplicado no cadastro e no login |

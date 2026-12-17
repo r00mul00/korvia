@@ -6,9 +6,11 @@
 
 **Etapa atual:** Etapa 3 — Autenticação e autorização (**concluída**, aguardando sua revisão).
 
-**Evidência:** `mvnw test` com 36 testes passando (2 da Etapa 1, 9 da Etapa 2, 25 da Etapa 3). Detalhes na Sessão 04. Configuração de segurança em `docs/SEGURANCA.md`.
+**Evidência:** `mvnw test` com 40 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3). Detalhes nas Sessões 04 e 05. Configuração de segurança em `docs/SEGURANCA.md`.
 
-**Próxima ação:** revisar a Etapa 3 e autorizar a Etapa 4 (projetos e membros). Antes da Etapa 6 (frontend), precisamos decidir onde o navegador guarda os tokens (ver limitações em `docs/SEGURANCA.md`).
+**Próxima ação:** revisar a Etapa 3 e autorizar a Etapa 4 (projetos e membros).
+
+**Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
 ---
 
@@ -105,7 +107,7 @@
 - [x] Configurar hash de senha. *(BCrypt.)*
 - [x] Implementar papéis globais. *(ADMIN e USER; claim `role` vira `ROLE_<papel>`.)*
 - [x] Proteger endpoints. *(Tudo exige login, exceto `/api/auth/**` e health; `GET /api/users` exige ADMIN.)*
-- [x] Testar acesso permitido e negado. *(`AuthIntegrationTest`, 15 testes.)*
+- [x] Testar acesso permitido e negado. *(`AuthIntegrationTest`, 19 testes.)*
 - [x] Documentar configuração de segurança. *(`docs/SEGURANCA.md`.)*
 
 **Critério de aceite:** Endpoints protegidos e testes comprovam as permissões. **Atendido.**
@@ -308,6 +310,15 @@
 
 ---
 
+### Sessão 05 — ajuste do armazenamento de tokens (D29 a D31)
+
+- **Data:** 2026-12-18
+- **Etapa trabalhada:** 3 (ajuste) e preparação da Etapa 6
+- **Objetivo:** aplicar a recomendação aceita: access token em memória e refresh token em cookie `HttpOnly`.
+- **Arquivos alterados:** `AuthController` (cookie em login, refresh e logout); `AuthService` (retorna `IssuedTokens` interno); `TokenResponse` (sem refresh token); `RefreshTokenRequest` removido; `SecurityConfig` (CORS com credenciais); `AuthIntegrationTest` (19 testes, fluxo por cookie); `docs/SEGURANCA.md`; `docs/DECISOES.md`.
+- **Testes:** `mvnw test`: 40 testes, 0 falhas. Verificados os atributos do cookie (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/auth`), a ausência do refresh token no corpo, o `Max-Age=0` no logout e o CORS para origem permitida e negada.
+- **Próxima ação:** revisar a Etapa 3 e autorizar a Etapa 4.
+
 ### Sessão 04
 
 - **Data:** 2026-12-18
@@ -342,7 +353,7 @@ Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
 | Maven não instalado no PATH | 1 | Baixa | Resolvido | Uso do Maven Wrapper (`backend\mvnw.cmd`). |
 | Mockito avisa sobre agente de inicialização em futuras versões do JDK | 1 | Baixa | Aberto | Não bloqueia. Ao atualizar o JDK, configurar o agente no `pom.xml`. |
 | Spring Boot 3.x sem suporte open source | 1 | Alta | Resolvido por decisão | Adotado Spring Boot 4.2.0 (D03). |
-| Onde o navegador guarda o access e o refresh token | 6 | Alta | Aberto | Decidir antes do frontend. Preferência: access token em memória e refresh token em cookie `HttpOnly`. Ver `docs/SEGURANCA.md`, seção 8. |
+| Onde o navegador guarda o access e o refresh token | 6 | Alta | Resolvido | Access token em memória; refresh token em cookie `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/auth` (D29). Backend ajustado na Etapa 3. Frontend na Etapa 6. |
 | Sem limite de tentativas de login (força bruta) | 11 | Média | Aberto | Rate limiting na Etapa 11. |
 | Não há endpoint para promover usuário a ADMIN | 4 | Média | Aberto | Primeiro admin criado por SQL: `UPDATE users SET role = 'ADMIN' WHERE email = '...';`. Gestão de usuários pelo admin na Etapa 4 ou 11. |
 | Versão exata do React 19 não confirmada | 6 | Baixa | Aberto | Verificar no npm ao iniciar a Etapa 6 (D05). |
