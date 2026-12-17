@@ -81,6 +81,23 @@ public class Project {
         this.status = ProjectStatus.ARCHIVED;
     }
 
+    public boolean isArchived() {
+        return status == ProjectStatus.ARCHIVED;
+    }
+
+    /** Altera os dados editáveis. Validação de período é feita antes, no Service, com mensagem para o usuário. */
+    public void updateDetails(String name, String description, LocalDate startDate, LocalDate dueDate) {
+        this.name = name.trim();
+        this.description = description;
+        this.startDate = startDate;
+        this.dueDate = dueDate;
+    }
+
+    /** Troca o responsável. O Service confirma antes que o novo responsável é membro do projeto. */
+    public void changeOwner(User newOwner) {
+        this.owner = newOwner;
+    }
+
     public UUID getId() {
         return id;
     }

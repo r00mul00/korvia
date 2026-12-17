@@ -2,8 +2,16 @@ package com.korvia.backend.web;
 
 import com.korvia.backend.auth.InvalidCredentialsException;
 import com.korvia.backend.auth.InvalidRefreshTokenException;
+import com.korvia.backend.common.ConflictException;
+import com.korvia.backend.common.ValidationRuleException;
+import com.korvia.backend.project.ProjectMemberNotFoundException;
+import com.korvia.backend.project.ProjectNotFoundException;
 import com.korvia.backend.user.EmailAlreadyRegisteredException;
 import com.korvia.backend.user.UserNotFoundException;
+import org.springframework.data.core.PropertyReferenceException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -57,6 +65,54 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleForbidden(AccessDeniedException ex, HttpServletRequest request) {
         return build(HttpStatus.FORBIDDEN, "Você não tem permissão para esta ação.", request, null);
+    }
+
+    @ExceptionHandler({ValidationRuleException.class})
+    public ResponseEntity<ApiError> handleBusinessRule(ValidationRuleException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiError> handleConflictRule(ConflictException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler({ProjectNotFoundException.class, ProjectMemberNotFoundException.class})
+    public ResponseEntity<ApiError> handleProjectNotFound(RuntimeException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
+    }
+
+    /**
+     * Dois usuários editaram o mesmo projeto ao mesmo tempo. O @Version fez a segunda gravação ser recusada.
+     * O cliente deve recarregar e tentar de novo.
+     */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(ObjectOptimisticLockingFailureException ex,
+                                                         HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT,
+                "O registro foi alterado por outra pessoa. Recarregue a página e tente novamente.",
+                request, null);
+    }
+
+    /** Corpo JSON malformado ou ausente. Erro do cliente. */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex,
+                                                         HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido ou ausente.", request, null);
+    }
+
+    /** Parâmetro com valor de tipo errado, ex.: ?status=FOO. Erro do cliente. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+                                                       HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Valor inválido para o parâmetro '" + ex.getName() + "'.",
+                request, null);
+    }
+
+    /** Ordenação por campo que não existe, ex.: ?sort=senha. Erro do cliente, não do servidor. */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiError> handleInvalidSort(PropertyReferenceException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Campo de ordenação inválido.", request, null);
     }
 
     private static ResponseEntity<ApiError> build(HttpStatus status, String message,

@@ -4,11 +4,11 @@
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 3 — Autenticação e autorização (**concluída**, aguardando sua revisão).
+**Etapa atual:** Etapa 4 — Projetos e membros (**concluída**, aguardando sua revisão).
 
-**Evidência:** `mvnw test` com 40 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3). Detalhes nas Sessões 04 e 05. Configuração de segurança em `docs/SEGURANCA.md`.
+**Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
-**Próxima ação:** revisar a Etapa 3 e autorizar a Etapa 4 (projetos e membros).
+**Próxima ação:** revisar a Etapa 4 e autorizar a Etapa 5 (gerenciamento de tarefas).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -121,21 +121,27 @@
 
 ---
 
-### ETAPA 4 — PROJETOS E MEMBROS — ⏳ não iniciada
+### ETAPA 4 — PROJETOS E MEMBROS — ✅ concluída (aguarda revisão)
 
-- [ ] Criar DTOs de projeto.
-- [ ] Implementar criação e consulta.
-- [ ] Implementar edição.
-- [ ] Implementar arquivamento.
-- [ ] Implementar inclusão de membros.
-- [ ] Implementar remoção de membros.
-- [ ] Validar papéis dentro do projeto.
-- [ ] Aplicar regras de acesso.
-- [ ] Criar testes unitários e de integração.
+- [x] Criar DTOs de projeto. *(`project/dto/`: criação, edição, resposta, membros.)*
+- [x] Implementar criação e consulta. *(`POST`, `GET` lista paginada com filtro de status, `GET /{id}`.)*
+- [x] Implementar edição. *(`PUT /{id}`, com `@Version` e trocar responsável.)*
+- [x] Implementar arquivamento. *(`DELETE /{id}` arquiva; D33.)*
+- [x] Implementar inclusão de membros. *(`POST /{id}/members`.)*
+- [x] Implementar remoção de membros. *(`DELETE /{id}/members/{userId}`, inclusive autorremoção.)*
+- [x] Validar papéis dentro do projeto. *(OWNER, MANAGER e MEMBER; regras no `ProjectAccess` e no `ProjectMembershipService`.)*
+- [x] Aplicar regras de acesso. *(404 sem vínculo; 403 sem papel suficiente; 409 em estado inválido.)*
+- [x] Criar testes unitários e de integração. *(`ProjectIntegrationTest`, 21 testes; `OptimisticLockingIntegrationTest`, 1 teste.)*
 
-**Critério de aceite:** Projetos e membros são gerenciados respeitando autorização.
+**Critério de aceite:** Projetos e membros são gerenciados respeitando autorização. **Atendido**, com 22 testes específicos desta etapa.
 
 **Evidências e observações:**
+- Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 62, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
+- Regras de acesso testadas: não-membro (404), membro sem papel para editar ou arquivar (403), gerente que tenta conceder OWNER (403), gerente que tenta remover OWNER (403), membro que tenta remover outro (403).
+- Regras de estado testadas: projeto arquivado recusa edição e novos membros (409); último OWNER não pode sair (409); responsável não pode sair sem substituto (409); membro duplicado (409); responsável fora do projeto (400).
+- Concorrência: duas transações reais editam o mesmo projeto, e a segunda é recusada (teste no nível JPA).
+- Não coberto ainda: o mapeamento desse conflito para HTTP 409 em uma requisição real com duas chamadas simultâneas. O handler existe, mas só foi testado no nível JPA.
+- Não incluído nesta etapa: progresso do projeto (Etapa 10, D39), desarquivar e log de auditoria (Etapa 9).
 
 ---
 
@@ -310,6 +316,21 @@
 
 ---
 
+### Sessão 06 — Etapa 4: projetos e membros
+
+- **Data:** 2026-12-19
+- **Etapa trabalhada:** 4 — Projetos e membros
+- **Objetivo:** criar, consultar, editar e arquivar projetos; incluir e remover membros; aplicar papéis e regras de acesso.
+- **Arquivos criados ou alterados:** `project/` (ProjectService, ProjectMembershipService, ProjectAccess, ProjectController, ProjectMemberController, dto/, exceções, repositórios com consultas de visibilidade); `common/` (CurrentUser, ConflictException, ValidationRuleException); `web/GlobalExceptionHandler` (400, 404, 409 e ordenação); testes `ProjectIntegrationTest` e `OptimisticLockingIntegrationTest`; `docs/DECISOES.md` (D32 a D39); `ACOMPANHAMENTO.md`.
+- **O que foi concluído:** todos os itens da Etapa 4.
+- **Testes executados e resultados:** `backend\mvnw.cmd test`: 62 testes, 0 falhas, 0 erros.
+- **Problemas encontrados e corrigidos durante a etapa:**
+  1. Ordenação por campo inexistente gerava erro interno do Hibernate, não o erro de validação esperado. Corrigido com lista branca de campos (D37).
+  2. O `@Version` só incrementa no flush, então a resposta da edição saía com a versão antiga. Corrigido com `flush()` antes de montar a resposta.
+  3. JSON malformado e parâmetro de tipo errado cairiam em erro 500. Tratados como 400.
+- **Pendências desta etapa:** desarquivar projeto (não previsto nos endpoints); teste HTTP ponta a ponta do 409 de concorrência; progresso do projeto (Etapa 10).
+- **Próxima ação:** revisar a Etapa 4 e autorizar a Etapa 5.
+
 ### Sessão 05 — ajuste do armazenamento de tokens (D29 a D31)
 
 - **Data:** 2026-12-18
@@ -424,7 +445,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 1. Fundação backend | ✅ Concluída (Docker Compose fora do escopo, D09) | 2026-12-17 |
 | 2. Modelagem | ✅ Concluída (aguarda revisão) | 2026-12-18 |
 | 3. Autenticação | ✅ Concluída (aguarda revisão) | 2026-12-18 |
-| 4. Projetos e membros | ⏳ Não iniciada | |
+| 4. Projetos e membros | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 5. Tarefas | ⏳ Não iniciada | |
 | 6. Kanban | ⏳ Não iniciada | |
 | 7. Comentários | ⏳ Não iniciada | |
