@@ -1,10 +1,10 @@
-# Acompanhamento do desenvolvimento — Korvia
+clv# Acompanhamento do desenvolvimento — Korvia
 
 > Este arquivo é atualizado ao final de cada etapa. Um item só é marcado como concluído quando há evidência (comando executado, teste passando ou validação manual descrita).
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 4 — Projetos e membros (**concluída**, aguardando sua revisão).
+**Etapa atual:** Etapa 7 — Comentários (**implementada**, falta validar a interface no navegador).
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -201,14 +201,21 @@
 
 ---
 
-### ETAPA 7 — COMENTÁRIOS E COLABORAÇÃO — ⏳ não iniciada
+### ETAPA 7 — COMENTÁRIOS E COLABORAÇÃO — 🟡 implementada (aguarda validação no navegador)
 
-- [ ] Implementar criação de comentários.
-- [ ] Implementar listagem por tarefa.
-- [ ] Exibir autor e data.
-- [ ] Implementar regras de edição e exclusão.
-- [ ] Atualizar interface após novos comentários.
-- [ ] Criar testes de autorização.
+- [x] Implementar criação de comentários. (`comment/CommentService`, `POST /api/tasks/{id}/comments`)
+- [x] Implementar listagem por tarefa. (`GET /api/tasks/{id}/comments`, paginada, mais antigos primeiro)
+- [x] Exibir autor e data. (`CommentResponse` com `authorName`; interface mostra data e marca "editado")
+- [x] Implementar regras de edição e exclusão. (edição só pelo autor; exclusão pelo autor ou gerente/responsável; tarefa e projeto ativos)
+- [x] Atualizar interface após novos comentários. (`frontend/src/comments/TaskCommentsPanel.tsx`; a interface não oferece exclusão ao gerente, só ao autor)
+- [x] Criar testes de autorização. (`CommentIntegrationTest`, 7 testes)
+
+**Evidências e observações:**
+- Migration `V6__create_task_comments.sql`.
+- `mvnw test` (backend completo): 112 testes, 0 falhas.
+- `npm test` (frontend): 23 testes, 0 falhas; `npm run typecheck` e `npm run build`: ok.
+- **Pendente:** validação no navegador com backend e Vite reais. A extensão do Chrome não estava conectada nesta sessão, então a interface de comentários ainda não foi vista rodando. Backend e Vite foram iniciados para o teste e depois encerrados.
+- **Pendente:** teste de concorrência em comentários (não previsto nesta etapa).
 
 **Critério de aceite:** Usuários autorizados colaboram nas tarefas e o histórico é consistente.
 
@@ -489,7 +496,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 5. Tarefas | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Kanban | ⏳ Não iniciada | |
-| 7. Comentários | ⏳ Não iniciada | |
+| 7. Comentários | 🟡 Implementada (falta validar no navegador) | |
 | 8. Notificações | ⏳ Não iniciada | |
 | 9. Auditoria | ⏳ Não iniciada | |
 | 10. Dashboard | ⏳ Não iniciada | |

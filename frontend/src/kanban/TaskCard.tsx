@@ -12,12 +12,13 @@ const PRIORITY_LABEL: Record<TaskPriority, string> = {
 interface TaskCardProps {
   task: Task;
   onMove: (to: TaskStatus) => void;
+  onOpenComments: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
   disabled: boolean;
 }
 
-export function TaskCard({ task, onMove, onDragStart, onDragEnd, disabled }: TaskCardProps) {
+export function TaskCard({ task, onMove, onOpenComments, onDragStart, onDragEnd, disabled }: TaskCardProps) {
   const targets = allowedTargets(task.status);
 
   function handleDragStart(event: DragEvent<HTMLElement>) {
@@ -65,6 +66,10 @@ export function TaskCard({ task, onMove, onDragStart, onDragEnd, disabled }: Tas
           ))}
         </select>
       </label>
+
+      <button type="button" className="ghost task-comments-button" onClick={onOpenComments}>
+        Comentários
+      </button>
     </article>
   );
 }

@@ -8,6 +8,7 @@ import { canMove, COLUMNS } from "../kanban/board";
 import { taskKeys } from "../kanban/queryKeys";
 import { useMoveTask } from "../kanban/useMoveTask";
 import { TaskCard } from "../kanban/TaskCard";
+import { TaskCommentsPanel } from "../comments/TaskCommentsPanel";
 
 export function BoardPage() {
   const { projectId = "" } = useParams();
@@ -32,6 +33,8 @@ export function BoardPage() {
   // Durante o arrastar, o navegador não deixa ler dataTransfer no dragover.
   // Por isso a tarefa arrastada fica guardada aqui, desde o dragstart.
   const dragging = useRef<Task | null>(null);
+  // Tarefa com o painel de comentários aberto (null = fechado).
+  const [commentTask, setCommentTask] = useState<Task | null>(null);
 
   if (project.isError) {
     const message = project.error instanceof ApiError
@@ -124,6 +127,7 @@ export function BoardPage() {
                       setDropTarget(null);
                     }}
                     onMove={(to) => move(task, to)}
+                    onOpenComments={() => setCommentTask(task)}
                   />
                 ))}
               </div>
@@ -131,6 +135,14 @@ export function BoardPage() {
           );
         })}
       </div>
+
+      {commentTask && (
+        <TaskCommentsPanel
+          task={commentTask}
+          readOnly={isArchived || commentTask.archived}
+          onClose={() => setCommentTask(null)}
+        />
+      )}
     </section>
   );
 }

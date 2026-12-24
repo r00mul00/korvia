@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import { setAccessToken } from "./tokenStore";
-import type { Page, Project, Task, TaskStatus, TokenResponse, User } from "./types";
+import type { Page, Project, Task, TaskComment, TaskStatus, TokenResponse, User } from "./types";
 
 // ---------- autenticação ----------
 
@@ -51,4 +51,23 @@ export function listTasksByStatus(projectId: string, status: TaskStatus): Promis
 /** Move a tarefa. O backend valida a transição e pode responder 409. */
 export function changeTaskStatus(taskId: string, status: TaskStatus): Promise<Task> {
   return apiRequest<Task>(`/tasks/${taskId}/status`, { method: "PATCH", body: { status } });
+}
+
+// ---------- comentários ----------
+
+/** Comentários da tarefa, do mais antigo para o mais novo. */
+export function listComments(taskId: string): Promise<Page<TaskComment>> {
+  return apiRequest<Page<TaskComment>>(`/tasks/${taskId}/comments?size=100&sort=createdAt,asc`);
+}
+
+export function createComment(taskId: string, body: string): Promise<TaskComment> {
+  return apiRequest<TaskComment>(`/tasks/${taskId}/comments`, { method: "POST", body: { body } });
+}
+
+export function editComment(commentId: string, body: string): Promise<TaskComment> {
+  return apiRequest<TaskComment>(`/comments/${commentId}`, { method: "PUT", body: { body } });
+}
+
+export function deleteComment(commentId: string): Promise<void> {
+  return apiRequest<void>(`/comments/${commentId}`, { method: "DELETE" });
 }

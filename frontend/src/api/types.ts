@@ -67,3 +67,15 @@ export interface ApiErrorBody {
   path: string;
   fieldErrors?: Record<string, string>;
 }
+
+/** Comentário de tarefa (CommentResponse do backend). Só o nome do autor é exposto, nunca o e-mail. */
+export interface TaskComment {
+  id: string;
+  taskId: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  edited: boolean;
+  createdAt: string;
+  editedAt: string | null;
+}

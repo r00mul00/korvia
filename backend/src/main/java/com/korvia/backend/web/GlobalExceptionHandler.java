@@ -3,6 +3,7 @@ package com.korvia.backend.web;
 import com.korvia.backend.auth.InvalidCredentialsException;
 import com.korvia.backend.auth.InvalidRefreshTokenException;
 import com.korvia.backend.common.ConflictException;
+import com.korvia.backend.comment.CommentNotFoundException;
 import com.korvia.backend.common.ValidationRuleException;
 import com.korvia.backend.project.ProjectMemberNotFoundException;
 import com.korvia.backend.project.ProjectNotFoundException;
@@ -78,8 +79,8 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, null);
     }
 
-    @ExceptionHandler(TaskNotFoundException.class)
-    public ResponseEntity<ApiError> handleTaskNotFound(TaskNotFoundException ex, HttpServletRequest request) {
+    @ExceptionHandler({TaskNotFoundException.class, CommentNotFoundException.class})
+    public ResponseEntity<ApiError> handleTaskNotFound(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }
 

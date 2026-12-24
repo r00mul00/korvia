@@ -146,6 +146,15 @@ public class TaskService {
         task.archive();
     }
 
+    /**
+     * Tarefa acessível ao usuário, para outros módulos (ex.: comentários) reaproveitarem a mesma regra.
+     * Sem vínculo com o projeto, lança 404.
+     */
+    @Transactional(readOnly = true)
+    public Task findAccessible(CurrentUser actor, UUID taskId) {
+        return loadAccessible(taskId, actor);
+    }
+
     // ---------- regras internas ----------
 
     private Task loadAccessible(UUID taskId, CurrentUser actor) {
@@ -171,7 +180,7 @@ public class TaskService {
     }
 
     /** Tarefa e projeto precisam estar ativos para qualquer alteração. */
-    private static void requireEditable(Task task) {
+    public static void requireEditable(Task task) {
         if (task.isArchived()) {
             throw new ConflictException("Tarefa arquivada não pode ser alterada.");
         }
