@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 10 — Dashboard (**implementada**, aguarda revisão, 2026-12-30). A Etapa 9 está aprovada.
+**Etapa atual:** Etapa 10 — Dashboard (**aprovada**, 2026-12-30). A Etapa 11 (qualidade e entrega) aguarda autorização.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -14,7 +14,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** revisar a Etapa 10 (dashboard) e autorizar a Etapa 11 (entrega).
+**Próxima ação:** autorizar a Etapa 11 (qualidade e entrega).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -282,7 +282,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 10 — DASHBOARD — 🟡 implementada (aguarda revisão)
+### ETAPA 10 — DASHBOARD — ✅ concluída e aprovada (2026-12-30)
 
 - [x] Definir fórmulas dos indicadores. *(D58: escopo, fórmulas e período.)*
 - [x] Implementar total de projetos ativos. *(`activeProjects`.)*
@@ -526,7 +526,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
 | 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
 | 9. Auditoria | ✅ Concluída e aprovada | 2026-12-30 |
-| 10. Dashboard | 🟡 Implementada (aguarda revisão) | 2026-12-30 |
+| 10. Dashboard | ✅ Concluída e aprovada | 2026-12-30 |
 | 11. Entrega | ⏳ Não iniciada | |
 
 ---
