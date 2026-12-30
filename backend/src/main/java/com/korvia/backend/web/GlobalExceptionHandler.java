@@ -11,6 +11,8 @@ import com.korvia.backend.project.ProjectNotFoundException;
 import com.korvia.backend.task.TaskNotFoundException;
 import com.korvia.backend.user.EmailAlreadyRegisteredException;
 import com.korvia.backend.user.UserNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -22,6 +24,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
@@ -34,6 +37,8 @@ import java.util.Map;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -122,6 +127,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity<ApiError> handleInvalidSort(PropertyReferenceException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Campo de ordenação inválido.", request, null);
+    }
+
+    /**
+     * Rede de segurança: qualquer falha não prevista vira 500 com mensagem genérica.
+     * O detalhe técnico vai só para o log do servidor, nunca para o cliente.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
+        // Erros que o próprio Spring já classifica (rota inexistente, método não permitido, mídia inválida)
+        // mantêm o status original. Sem isso, viram 500 indevidamente.
+        if (ex instanceof ErrorResponse response) {
+            HttpStatus status = HttpStatus.resolve(response.getStatusCode().value());
+            if (status != null && status.is4xxClientError()) {
+                return build(status, status.getReasonPhrase(), request, null);
+            }
+        }
+        log.error("Erro não tratado em {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Erro interno do servidor. Tente novamente mais tarde.", request, null);
     }
 
     private static ResponseEntity<ApiError> build(HttpStatus status, String message,

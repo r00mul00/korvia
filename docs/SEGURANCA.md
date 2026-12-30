@@ -81,9 +81,33 @@ A aplicação não sobe se:
 
 | Limitação | Risco | Tratamento previsto |
 |---|---|---|
-| Não há limite de tentativas de login | Ataque de força bruta | Rate limiting na Etapa 11 |
+| Não há limite de tentativas de login | Ataque de força bruta | Pendente, ver seção 9 |
 | Não há endpoint para promover usuário a `ADMIN` | Primeiro administrador precisa ser criado por SQL | Gestão de usuários pelo próprio admin (Etapa 4 ou 11) |
 | Logout revoga só o refresh token | Access token continua válido até expirar (até 15 min) | Aceito pelo curto prazo. Lista de revogação não é necessária no MVP. |
 | Não há recuperação de senha | Usuário sem acesso precisa de intervenção manual | Só será feita se houver serviço de e-mail configurado (fora do MVP) |
 | XSS ainda pode usar o access token enquanto a página estiver aberta | Script malicioso faz requisições em nome do usuário durante a sessão | Aceito: validade curta (15 min) e o refresh token não é acessível ao script. Mitigação principal é evitar XSS no frontend (sem `dangerouslySetInnerHTML` com conteúdo não sanitizado). |
 | Senha limitada a 72 caracteres | Senhas longas são truncadas pelo BCrypt | Limite aplicado no cadastro e no login |
+
+## 9. Revisão de segurança e permissões (Etapa 11)
+
+Revisão feita sobre o código e os testes de integração. Cada item indica a evidência.
+
+| Item | Resultado | Evidência |
+|---|---|---|
+| Rotas protegidas exigem token válido | OK. Só `/api/auth/**`, `/actuator/health`, `/actuator/info` e a documentação (`/v3/api-docs`, `/swagger-ui`) são públicas | `SecurityConfig`, testes de autenticação |
+| Acesso a projeto, tarefa e comentário sem vínculo responde 404 | OK. Não revela se o recurso existe | `ProjectAccess`, `DashboardIntegrationTest`, `AuditIntegrationTest` |
+| Histórico, notificações e dashboard respeitam o escopo do usuário | OK | Testes de isolamento entre usuários |
+| Erro inesperado não vaza detalhe técnico | Corrigido nesta etapa. Antes, erros não previstos saíam no formato padrão do Spring. Agora, 500 com mensagem genérica; o detalhe vai só para o log | `GlobalExceptionHandler.handleUnexpected`, `ErrorHandlingIntegrationTest` |
+| 404 e 405 não viram 500 | Corrigido nesta etapa: a rede de segurança respeita os erros que o Spring já classifica | `ErrorHandlingIntegrationTest` |
+| Registros de auditoria são imutáveis | OK. Sem métodos de alteração na API, e o banco recusa `UPDATE` e `DELETE` | Gatilho da migration `V8`, `AuditIntegrationTest` |
+| Conteúdo sensível fora de logs e histórico | OK para descrições e comentários (D56). Senhas e hashes não entram em respostas | `UserResponse`, testes de auditoria |
+| Segredos fora do repositório | OK. `.env` ignorado; a aplicação não sobe com segredo fraco (D27). O CI usa valores só para teste, sem uso real | `.gitignore`, `KorviaProperties`, `ci.yml` |
+| Documentação da API expõe dados | Não. Descreve as rotas, sem dados reais | `springdoc` |
+| Logs em produção | Formato ECS (JSON), via perfil `prod` | `application-prod.yml` |
+
+### Pendências de segurança
+
+| Pendência | Situação | Por que não foi feita agora |
+|---|---|---|
+| Limite de tentativas de login (rate limiting) | **Aberta** | Exige decidir onde guardar o contador (memória ou banco) e como tratar IP atrás de proxy. Escolha de arquitetura a confirmar com o responsável. |
+| Gestão de administradores por tela | Aberta | Promoção é feita por SQL (README). Fora do escopo do MVP. |

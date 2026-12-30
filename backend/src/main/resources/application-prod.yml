@@ -1,0 +1,7 @@
+# Perfil de execução fora do desenvolvimento (SPRING_PROFILES_ACTIVE=prod).
+# Logs estruturados em JSON (formato ECS), próprios para coleta e busca.
+# Segredos e conexão com o banco continuam vindo de variáveis de ambiente.
+logging:
+  structured:
+    format:
+      console: ecs
