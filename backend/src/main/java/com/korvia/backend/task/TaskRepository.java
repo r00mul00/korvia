@@ -6,10 +6,32 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.korvia.backend.project.ProjectStatus;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
 public interface TaskRepository extends JpaRepository<Task, UUID> {
+
+    /**
+     * Tarefas abertas, não arquivadas, em projeto ativo, com responsável ativo e prazo entre as duas datas.
+     * Usado pelo alerta de prazo próximo.
+     */
+    @Query("""
+            select t from Task t
+            join fetch t.assignee a
+            join fetch t.project p
+            where t.dueDate between :from and :to
+              and t.status <> :done
+              and t.archivedAt is null
+              and p.status = :activeStatus
+              and a.active = true
+            """)
+    List<Task> findDueSoon(@Param("from") LocalDate from,
+                           @Param("to") LocalDate to,
+                           @Param("done") TaskStatus done,
+                           @Param("activeStatus") ProjectStatus activeStatus);
 
     List<Task> findAllByProjectIdAndStatus(UUID projectId, TaskStatus status);
 

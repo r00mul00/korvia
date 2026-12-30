@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 7 — Comentários (**aprovada** em 2026-12-27). Aguardando autorização para a Etapa 8.
+**Etapa atual:** Etapa 8 — Notificações (**implementada**, aguarda revisão, 2026-12-30). A Etapa 7 está aprovada.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -12,7 +12,9 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Validação no navegador (2026-12-27, Etapa 7):** backend (8080) e Vite (5173) reais, com usuário `etapa7@korvia.test` criado pela API (banco de desenvolvimento). Verificado: criar comentário (aparece com autor e data); editar (exibe selo "editado"); excluir com confirmação em duas etapas (lista volta ao estado vazio); projeto arquivado exibe o aviso "Somente leitura" e oculta formulário, Editar e Excluir. A Etapa 7 segue aguardando revisão.
 
-**Próxima ação:** autorizar a Etapa 8 (notificações).
+**Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Aguarda revisão. A interface de notificações não foi feita.
+
+**Próxima ação:** revisar a Etapa 8 e autorizar a Etapa 9 (auditoria).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -227,21 +229,25 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 8 — NOTIFICAÇÕES — ⏳ não iniciada
+### ETAPA 8 — NOTIFICAÇÕES — ✅ implementada (aguarda revisão)
 
-- [ ] Criar entidade de notificações.
-- [ ] Criar migration.
-- [ ] Notificar atribuição de tarefa.
-- [ ] Notificar comentários relevantes.
-- [ ] Criar alerta de prazo próximo.
-- [ ] Listar notificações.
-- [ ] Marcar como lida.
-- [ ] Evitar duplicidade.
-- [ ] Testar geração e leitura.
+- [x] Criar entidade de notificações. *(`notification/Notification.java`, tipos em `NotificationType`.)*
+- [x] Criar migration. *(`V7__create_notifications.sql`.)*
+- [x] Notificar atribuição de tarefa. *(novo responsável, exceto quem atribuiu; só quando o responsável muda. D51.)*
+- [x] Notificar comentários relevantes. *(responsável e criador da tarefa, exceto o autor. D51.)*
+- [x] Criar alerta de prazo próximo. *(tarefa aberta com prazo hoje ou amanhã; agendador diário às 08:00, configurável por `korvia.notifications.due-check-cron`. D52.)*
+- [x] Listar notificações. *(`GET /api/notifications`, com `unreadOnly`; `GET /api/notifications/unread-count`.)*
+- [x] Marcar como lida. *(`PATCH /api/notifications/{id}/read`, idempotente; outro usuário recebe 404.)*
+- [x] Evitar duplicidade. *(índice único (destinatário, chave) com `ON CONFLICT DO NOTHING`. D53.)*
+- [x] Testar geração e leitura. *(`NotificationIntegrationTest`, 6 testes.)*
 
-**Critério de aceite:** Notificações internas são geradas e consultadas corretamente.
+**Critério de aceite:** Notificações internas são geradas e consultadas corretamente. **Atendido no backend**, com testes.
 
 **Evidências e observações:**
+- Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 118, Failures: 0, Errors: 0`, `BUILD SUCCESS`, com o PostgreSQL do Korvia (porta 5434) iniciado com `pg_ctl`.
+- Problema encontrado e corrigido: `NotificationNotFoundException` não tinha handler, então a resposta 404 virava erro de servidor. Passou a ser mapeada junto de `CommentNotFoundException`.
+- Limitação: a interface ainda não mostra notificações nem o contador. Isso fica para a etapa de frontend correspondente; a validação no navegador não foi feita nesta etapa.
+- Limitação: a notificação não guarda o título da tarefa (decisão de privacidade, D53). A interface precisará buscar a tarefa pelo `taskId`.
 
 ---
 
@@ -500,7 +506,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 5. Tarefas | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
-| 8. Notificações | ⏳ Não iniciada | |
+| 8. Notificações | ✅ Implementada (aguarda revisão) | 2026-12-30 |
 | 9. Auditoria | ⏳ Não iniciada | |
 | 10. Dashboard | ⏳ Não iniciada | |
 | 11. Entrega | ⏳ Não iniciada | |

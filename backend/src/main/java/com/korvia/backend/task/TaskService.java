@@ -3,6 +3,7 @@ package com.korvia.backend.task;
 import com.korvia.backend.common.ConflictException;
 import com.korvia.backend.common.CurrentUser;
 import com.korvia.backend.common.ValidationRuleException;
+import com.korvia.backend.notification.NotificationService;
 import com.korvia.backend.project.Project;
 import com.korvia.backend.project.ProjectAccess;
 import com.korvia.backend.project.ProjectMemberRepository;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,14 +45,16 @@ public class TaskService {
     private final TaskRepository tasks;
     private final UserRepository users;
     private final ProjectAccess access;
+    private final NotificationService notifications;
 
     public TaskService(ProjectRepository projects, ProjectMemberRepository members, TaskRepository tasks,
-                       UserRepository users, ProjectAccess access) {
+                       UserRepository users, ProjectAccess access, NotificationService notifications) {
         this.projects = projects;
         this.members = members;
         this.tasks = tasks;
         this.users = users;
         this.access = access;
+        this.notifications = notifications;
     }
 
     /** Qualquer membro pode criar tarefas. O projeto precisa estar ativo. */
@@ -67,6 +71,7 @@ public class TaskService {
             task.assignTo(resolveAssignee(projectId, request.assigneeId()));
         }
         tasks.flush();
+        notifications.taskAssigned(task, actor.id());
         return TaskResponse.from(task, today());
     }
 
@@ -121,12 +126,17 @@ public class TaskService {
     public TaskResponse assign(CurrentUser actor, UUID taskId, UUID assigneeId) {
         Task task = loadAccessible(taskId, actor);
         requireEditable(task);
+        UUID previousAssigneeId = task.getAssignee() == null ? null : task.getAssignee().getId();
         if (assigneeId == null) {
             task.assignTo(null);
         } else {
             task.assignTo(resolveAssignee(task.getProject().getId(), assigneeId));
         }
         tasks.flush();
+        // Avisa só quando o responsável realmente mudou (reenviar o mesmo valor não gera aviso).
+        if (!Objects.equals(previousAssigneeId, assigneeId)) {
+            notifications.taskAssigned(task, actor.id());
+        }
         return TaskResponse.from(task, today());
     }
 

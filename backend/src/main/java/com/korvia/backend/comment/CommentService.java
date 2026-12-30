@@ -2,6 +2,7 @@ package com.korvia.backend.comment;
 
 import com.korvia.backend.comment.dto.CommentResponse;
 import com.korvia.backend.common.CurrentUser;
+import com.korvia.backend.notification.NotificationService;
 import com.korvia.backend.project.ProjectAccess;
 import com.korvia.backend.project.ProjectRole;
 import com.korvia.backend.task.Task;
@@ -33,13 +34,15 @@ public class CommentService {
     private final UserRepository users;
     private final TaskService tasks;
     private final ProjectAccess access;
+    private final NotificationService notifications;
 
     public CommentService(TaskCommentRepository comments, UserRepository users,
-                          TaskService tasks, ProjectAccess access) {
+                          TaskService tasks, ProjectAccess access, NotificationService notifications) {
         this.comments = comments;
         this.users = users;
         this.tasks = tasks;
         this.access = access;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +58,7 @@ public class CommentService {
 
         User author = users.findById(actor.id()).orElseThrow(UserNotFoundException::new);
         TaskComment comment = comments.saveAndFlush(new TaskComment(task, author, body));
+        notifications.commentAdded(comment);
         return CommentResponse.from(comment);
     }
 
