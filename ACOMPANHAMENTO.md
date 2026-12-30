@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 8 — Notificações (**aprovada**, 2026-12-30). A Etapa 9 (auditoria) aguarda autorização.
+**Etapa atual:** Etapa 9 — Auditoria (**implementada**, aguarda revisão, 2026-12-30). A Etapa 8 está aprovada.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -14,7 +14,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** autorizar a Etapa 9 (auditoria).
+**Próxima ação:** revisar a Etapa 9 (auditoria) e autorizar a Etapa 10 (dashboard).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -259,21 +259,26 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 9 — AUDITORIA — ⏳ não iniciada
+### ETAPA 9 — AUDITORIA — 🟡 implementada (aguarda revisão)
 
-- [ ] Criar entidade de auditoria.
-- [ ] Criar migration.
-- [ ] Registrar criação e edição de projetos.
-- [ ] Registrar alterações de tarefas.
-- [ ] Registrar mudanças de responsável e status.
-- [ ] Registrar ator e horário.
-- [ ] Proteger registros contra alteração indevida.
-- [ ] Garantir que dados sensíveis não sejam registrados.
-- [ ] Criar endpoint de histórico.
+- [x] Criar entidade de auditoria. *(`audit/AuditEvent.java`, ações em `AuditAction`.)*
+- [x] Criar migration. *(`V8__create_audit_events.sql`.)*
+- [x] Registrar criação e edição de projetos. *(`PROJECT_CREATED`, `PROJECT_UPDATED`, `PROJECT_ARCHIVED`.)*
+- [x] Registrar alterações de tarefas. *(`TASK_CREATED`, `TASK_UPDATED`, `TASK_ARCHIVED`.)*
+- [x] Registrar mudanças de responsável e status. *(`TASK_STATUS_CHANGED` com valores; `TASK_ASSIGNEE_CHANGED` sem valores, D56.)*
+- [x] Registrar ator e horário. *(`actor_id` e `occurred_at`, gravados por evento.)*
+- [x] Proteger registros contra alteração indevida. *(Sem métodos de alteração na API; gatilho no banco recusa UPDATE e DELETE, D54.)*
+- [x] Garantir que dados sensíveis não sejam registrados. *(Descrições e comentários ficam de fora, D56; teste confere que o texto não aparece no histórico.)*
+- [x] Criar endpoint de histórico. *(`GET /api/projects/{id}/history` e `GET /api/tasks/{id}/history`.)*
 
 **Critério de aceite:** Ações relevantes são rastreáveis e registros não expõem dados sensíveis.
 
 **Evidências e observações:**
+
+- `mvnw test` com **124 testes, 0 falhas** (`BUILD SUCCESS`). Seis deles são da auditoria (`AuditIntegrationTest`): registro de criação e edição, ausência de conteúdo sensível, status e responsável com ator e horário, nada registrado quando o valor é o mesmo, 404 sem acesso, ordenação inválida (400) e bloqueio de UPDATE/DELETE por SQL direto.
+- **Correção em teste anterior:** `AuthIntegrationTest.tamperedAccessTokenIsRejected` falhava em cerca de 3% das execuções. Trocava o último caractere da assinatura, que tem bits de preenchimento, e o token continuava válido. O teste agora altera o primeiro caractere da assinatura. Não é mudança de comportamento da aplicação.
+- Etapa somente de backend: o plano não prevê tela de histórico. Fica para revisão se você quiser vê-la no frontend.
+- Não validada no navegador ainda.
 
 ---
 
@@ -515,7 +520,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
 | 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
-| 9. Auditoria | ⏳ Não iniciada | |
+| 9. Auditoria | 🟡 Implementada (aguarda revisão) | 2026-12-30 |
 | 10. Dashboard | ⏳ Não iniciada | |
 | 11. Entrega | ⏳ Não iniciada | |
 

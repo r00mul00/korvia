@@ -175,9 +175,13 @@ class AuthIntegrationTest {
         String email = newEmail();
         register(email);
         String accessToken = login(email).accessToken();
-        // Altera a assinatura: troca o último caractere.
-        String tampered = accessToken.substring(0, accessToken.length() - 1)
-                + (accessToken.endsWith("A") ? "B" : "A");
+        // Altera a assinatura pelo primeiro caractere. O último caractere de uma assinatura
+        // base64url tem bits de preenchimento: trocá-lo pode não mudar a assinatura decodificada.
+        int signatureStart = accessToken.lastIndexOf('.') + 1;
+        char first = accessToken.charAt(signatureStart);
+        String tampered = accessToken.substring(0, signatureStart)
+                + (first == 'A' ? 'B' : 'A')
+                + accessToken.substring(signatureStart + 1);
 
         mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + tampered))
                 .andExpect(status().isUnauthorized());

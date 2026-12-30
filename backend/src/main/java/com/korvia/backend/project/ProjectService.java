@@ -1,5 +1,8 @@
 package com.korvia.backend.project;
 
+import com.korvia.backend.audit.AuditAction;
+import com.korvia.backend.audit.AuditEntityType;
+import com.korvia.backend.audit.AuditService;
 import com.korvia.backend.common.ConflictException;
 import com.korvia.backend.common.CurrentUser;
 import com.korvia.backend.common.ValidationRuleException;
@@ -16,6 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,13 +36,15 @@ public class ProjectService {
     private final ProjectMemberRepository members;
     private final UserRepository users;
     private final ProjectAccess access;
+    private final AuditService audit;
 
     public ProjectService(ProjectRepository projects, ProjectMemberRepository members,
-                          UserRepository users, ProjectAccess access) {
+                          UserRepository users, ProjectAccess access, AuditService audit) {
         this.projects = projects;
         this.members = members;
         this.users = users;
         this.access = access;
+        this.audit = audit;
     }
 
     /** Quem cria o projeto vira o responsável e recebe o papel OWNER, tudo na mesma transação. */
@@ -47,6 +55,8 @@ public class ProjectService {
         Project project = projects.save(new Project(
                 request.name(), request.description(), owner, request.startDate(), request.dueDate()));
         members.save(new ProjectMember(project, owner, ProjectRole.OWNER));
+        audit.record(actor.id(), project, AuditEntityType.PROJECT, project.getId(),
+                AuditAction.PROJECT_CREATED, "Projeto criado.");
         return ProjectResponse.from(project);
     }
 
@@ -75,6 +85,13 @@ public class ProjectService {
         requireNotArchived(project);
         validateDates(request.startDate(), request.dueDate());
 
+        // Guarda os valores anteriores para registrar só o que de fato mudou.
+        String oldName = project.getName();
+        String oldDescription = project.getDescription();
+        LocalDate oldStart = project.getStartDate();
+        LocalDate oldDue = project.getDueDate();
+        UUID oldOwnerId = project.getOwner().getId();
+
         project.updateDetails(request.name(), request.description(), request.startDate(), request.dueDate());
 
         if (request.ownerId() != null && !request.ownerId().equals(project.getOwner().getId())) {
@@ -87,6 +104,18 @@ public class ProjectService {
         }
         // Grava agora: @Version e updatedAt só são atualizados no flush. Sem isso, a resposta teria dados antigos.
         projects.flush();
+
+        List<String> changed = new ArrayList<>();
+        if (!Objects.equals(oldName, project.getName())) changed.add("nome");
+        // A descrição é campo livre: o histórico registra que mudou, sem copiar o texto.
+        if (!Objects.equals(oldDescription, project.getDescription())) changed.add("descrição");
+        if (!Objects.equals(oldStart, project.getStartDate())) changed.add("início");
+        if (!Objects.equals(oldDue, project.getDueDate())) changed.add("prazo");
+        if (!Objects.equals(oldOwnerId, project.getOwner().getId())) changed.add("responsável");
+        if (!changed.isEmpty()) {
+            audit.record(actor.id(), project, AuditEntityType.PROJECT, projectId,
+                    AuditAction.PROJECT_UPDATED, "Campos alterados: " + String.join(", ", changed) + ".");
+        }
         return ProjectResponse.from(project);
     }
 
@@ -98,7 +127,11 @@ public class ProjectService {
     public void archive(CurrentUser actor, UUID projectId) {
         Project project = load(projectId);
         access.requireManager(projectId, actor);
-        project.archive();
+        if (!project.isArchived()) {
+            project.archive();
+            audit.record(actor.id(), project, AuditEntityType.PROJECT, projectId,
+                    AuditAction.PROJECT_ARCHIVED, "Projeto arquivado.");
+        }
     }
 
     /**

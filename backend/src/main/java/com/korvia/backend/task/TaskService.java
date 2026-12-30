@@ -1,5 +1,8 @@
 package com.korvia.backend.task;
 
+import com.korvia.backend.audit.AuditAction;
+import com.korvia.backend.audit.AuditEntityType;
+import com.korvia.backend.audit.AuditService;
 import com.korvia.backend.common.ConflictException;
 import com.korvia.backend.common.CurrentUser;
 import com.korvia.backend.common.ValidationRuleException;
@@ -24,6 +27,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -46,15 +51,18 @@ public class TaskService {
     private final UserRepository users;
     private final ProjectAccess access;
     private final NotificationService notifications;
+    private final AuditService audit;
 
     public TaskService(ProjectRepository projects, ProjectMemberRepository members, TaskRepository tasks,
-                       UserRepository users, ProjectAccess access, NotificationService notifications) {
+                       UserRepository users, ProjectAccess access, NotificationService notifications,
+                       AuditService audit) {
         this.projects = projects;
         this.members = members;
         this.tasks = tasks;
         this.users = users;
         this.access = access;
         this.notifications = notifications;
+        this.audit = audit;
     }
 
     /** Qualquer membro pode criar tarefas. O projeto precisa estar ativo. */
@@ -71,6 +79,8 @@ public class TaskService {
             task.assignTo(resolveAssignee(projectId, request.assigneeId()));
         }
         tasks.flush();
+        audit.record(actor.id(), project, AuditEntityType.TASK, task.getId(),
+                AuditAction.TASK_CREATED, "Tarefa criada.");
         notifications.taskAssigned(task, actor.id());
         return TaskResponse.from(task, today());
     }
@@ -106,8 +116,24 @@ public class TaskService {
         Task task = loadAccessible(taskId, actor);
         requireEditable(task);
 
+        String oldTitle = task.getTitle();
+        String oldDescription = task.getDescription();
+        TaskPriority oldPriority = task.getPriority();
+        LocalDate oldDue = task.getDueDate();
+
         task.updateDetails(request.title(), request.description(), request.priority(), request.dueDate());
         tasks.flush(); // grava já, para @Version e updatedAt entrarem na resposta
+
+        List<String> changed = new ArrayList<>();
+        if (!Objects.equals(oldTitle, task.getTitle())) changed.add("título");
+        // A descrição é campo livre: o histórico registra que mudou, sem copiar o texto.
+        if (!Objects.equals(oldDescription, task.getDescription())) changed.add("descrição");
+        if (oldPriority != task.getPriority()) changed.add("prioridade");
+        if (!Objects.equals(oldDue, task.getDueDate())) changed.add("prazo");
+        if (!changed.isEmpty()) {
+            audit.record(actor.id(), task.getProject(), AuditEntityType.TASK, taskId,
+                    AuditAction.TASK_UPDATED, "Campos alterados: " + String.join(", ", changed) + ".");
+        }
         return TaskResponse.from(task, today());
     }
 
@@ -116,8 +142,13 @@ public class TaskService {
     public TaskResponse changeStatus(CurrentUser actor, UUID taskId, TaskStatus status) {
         Task task = loadAccessible(taskId, actor);
         requireEditable(task);
+        TaskStatus previous = task.getStatus();
         task.changeStatus(status);
         tasks.flush();
+        if (previous != task.getStatus()) {
+            audit.record(actor.id(), task.getProject(), AuditEntityType.TASK, taskId,
+                    AuditAction.TASK_STATUS_CHANGED, "Status: " + previous + " → " + task.getStatus() + ".");
+        }
         return TaskResponse.from(task, today());
     }
 
@@ -135,6 +166,8 @@ public class TaskService {
         tasks.flush();
         // Avisa só quando o responsável realmente mudou (reenviar o mesmo valor não gera aviso).
         if (!Objects.equals(previousAssigneeId, assigneeId)) {
+            audit.record(actor.id(), task.getProject(), AuditEntityType.TASK, taskId,
+                    AuditAction.TASK_ASSIGNEE_CHANGED, "Responsável alterado.");
             notifications.taskAssigned(task, actor.id());
         }
         return TaskResponse.from(task, today());
@@ -153,7 +186,11 @@ public class TaskService {
         if (!isCreator && !canManage) {
             throw new AccessDeniedException("Apenas o criador da tarefa ou um gerente do projeto pode arquivá-la.");
         }
-        task.archive();
+        if (!task.isArchived()) {
+            task.archive();
+            audit.record(actor.id(), task.getProject(), AuditEntityType.TASK, taskId,
+                    AuditAction.TASK_ARCHIVED, "Tarefa arquivada.");
+        }
     }
 
     /**
