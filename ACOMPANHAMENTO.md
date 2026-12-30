@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 10 — Dashboard (**aprovada**, 2026-12-30). A Etapa 11 (qualidade e entrega) aguarda autorização.
+**Etapa atual:** Etapa 11 — Qualidade e entrega (**implementada**, aguarda revisão, 2026-12-30). A Etapa 10 está aprovada. Pendências na própria etapa: limite de login, execução do CI no GitHub, instalação do zero.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -14,7 +14,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** autorizar a Etapa 11 (qualidade e entrega).
+**Próxima ação:** revisar a Etapa 11 e decidir como fazer o limite de tentativas de login. Depois do push, conferir a execução do CI no GitHub.
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -304,24 +304,29 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 11 — QUALIDADE E ENTREGA — ⏳ não iniciada
+### ETAPA 11 — QUALIDADE E ENTREGA — 🟡 implementada (aguarda revisão)
 
-- [ ] Completar testes unitários.
-- [ ] Completar testes de integração.
-- [ ] Configurar Swagger/OpenAPI.
-- [ ] Configurar logs estruturados.
-- [ ] Configurar tratamento global de exceções.
-- [ ] Revisar segurança e permissões.
-- [ ] Configurar Docker Compose completo.
-- [ ] Configurar GitHub Actions.
-- [ ] Criar README final.
-- [ ] Adicionar imagens reais da aplicação.
-- [ ] Validar instalação seguindo o README.
-- [ ] Preparar demonstração do projeto.
+- [x] Completar testes unitários. *(Período do dashboard, escape de busca e regra de datas, além dos existentes. Total de frontend: 29.)*
+- [x] Completar testes de integração. *(`ErrorHandlingIntegrationTest`: 404, 405, erro genérico sem detalhe técnico, documentação da API.)*
+- [x] Configurar Swagger/OpenAPI. *(springdoc 3.2.0, em `/swagger-ui.html`. D62.)*
+- [x] Configurar logs estruturados. *(Perfil `prod` com formato ECS. Desenvolvimento segue legível. D63.)*
+- [x] Configurar tratamento global de exceções. *(Rede de segurança para erros não previstos, sem vazar detalhe. D64.)*
+- [~] Revisar segurança e permissões. *(Revisão em `docs/SEGURANCA.md`, seção 9. Dois itens corrigidos. **Limite de tentativas de login segue aberto**, por exigir decisão de arquitetura.)*
+- [x] Configurar Docker Compose completo. *(Não aplicável: Docker fora do escopo, D09. Registrado como D61.)*
+- [~] Configurar GitHub Actions. *(`.github/workflows/ci.yml`, com backend e frontend. **Ainda não executado no GitHub**: só depois do push. O YAML não pôde ser validado localmente.)*
+- [x] Criar README final. *(Instalação, testes, estrutura e primeiro administrador.)*
+- [x] Adicionar imagens reais da aplicação. *(Três capturas em `docs/assets/screenshots/`, com dados de demonstração.)*
+- [~] Validar instalação seguindo o README. *(Clone limpo do commit: backend com 141 testes e frontend com typecheck, 29 testes e build, todos passando. **Não foi testada a criação do banco do zero** em uma máquina sem o PostgreSQL já configurado.)*
+- [x] Preparar demonstração do projeto. *(`docs/DEMO.md`, com roteiro e exemplos de chamadas.)*
 
 **Critério de aceite:** Outra pessoa consegue configurar, executar e testar o projeto seguindo a documentação.
 
 **Evidências e observações:**
+
+- `mvnw test`: **141 testes, 0 falhas** (`BUILD SUCCESS`), tanto no repositório de trabalho quanto em clone limpo do commit `b2d8743`.
+- Frontend no clone limpo: `npm ci`, `npm run typecheck`, `npm test` (29 testes) e `npm run build`, todos com código de saída 0.
+- Capturas tiradas no navegador, com backend e Vite locais e dados de demonstração criados pela API no banco de desenvolvimento.
+- Pendências desta etapa: limite de tentativas de login (rate limiting); execução do CI no GitHub; teste de instalação do zero com PostgreSQL novo.
 
 ---
 
@@ -527,7 +532,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
 | 9. Auditoria | ✅ Concluída e aprovada | 2026-12-30 |
 | 10. Dashboard | ✅ Concluída e aprovada | 2026-12-30 |
-| 11. Entrega | ⏳ Não iniciada | |
+| 11. Entrega | 🟡 Implementada (aguarda revisão, com pendências) | 2026-12-30 |
 
 ---
 

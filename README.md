@@ -20,6 +20,22 @@ Projeto de portfólio. O acompanhamento detalhado de cada etapa está em [ACOMPA
 | Auditoria | Histórico de criação, edição e arquivamento de projetos e tarefas, com ator e horário. Registros não podem ser alterados nem apagados, nem por SQL direto. |
 | Dashboard | Projetos ativos, tarefas por status, atrasadas, concluídas no período e distribuição por prioridade. Filtros por projeto e por período. |
 
+## Telas
+
+Capturas reais da aplicação, com dados de demonstração.
+
+**Projetos**
+
+![Lista de projetos](docs/assets/screenshots/01-projetos.jpg)
+
+**Quadro Kanban.** A tarefa com prazo vencido aparece com o aviso "atrasada".
+
+![Quadro Kanban](docs/assets/screenshots/02-quadro-kanban.jpg)
+
+**Notificações.** O contador no cabeçalho mostra as não lidas.
+
+![Menu de notificações](docs/assets/screenshots/03-notificacoes.jpg)
+
 ## Stack
 
 | Camada | Tecnologias |
