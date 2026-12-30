@@ -247,7 +247,14 @@ clv# Acompanhamento do desenvolvimento — Korvia
 - Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 118, Failures: 0, Errors: 0`, `BUILD SUCCESS`, com o PostgreSQL do Korvia (porta 5434) iniciado com `pg_ctl`.
 - Problema encontrado e corrigido: `NotificationNotFoundException` não tinha handler, então a resposta 404 virava erro de servidor. Passou a ser mapeada junto de `CommentNotFoundException`.
 - Interface (frontend): menu "Notificações" no cabeçalho, com contador de não lidas (atualizado a cada minuto), lista e "Marcar como lida". Verificação: `npm run typecheck` ok, `npm test` com 29 testes passando, `npm run build` ok.
-- **Validação no navegador: pendente.** A extensão do Chrome não estava conectada na sessão, então o fluxo (login como responsável, aviso de atribuição, comentário, prazo, marcar como lida) ainda não foi conferido na tela. Enquanto isso, a etapa fica como "aguarda revisão".
+- **Validação no navegador (2026-12-30), backend e Vite reais:**
+  - Bruno (responsável) entrou e viu o contador em 2: aviso de atribuição feito pela Ana e aviso de prazo (tarefa vence amanhã). Painel com os textos corretos.
+  - "Marcar como lida" zerou um item e o contador caiu para 1.
+  - Bruno comentou "Relatório revisado, pode seguir?" (acentos corretos). Ele não recebeu aviso do próprio comentário.
+  - Ana (criadora) entrou e viu "Bruno Teste comentou…"; marcou como lida e o contador zerou.
+  - Conferido pela API: o aviso de prazo foi criado uma única vez, apesar do agendador rodar a cada minuto nesta sessão. A Ana não recebeu aviso de prazo.
+  - Console do navegador sem erros.
+  - Etapa 8 aguarda aprovação do responsável.
 - Limitação: a notificação não guarda o título da tarefa (decisão de privacidade, D53). A lista mostra só os 8 primeiros caracteres do `taskId`, sem link para a tarefa, porque o link exige o id do projeto, que a notificação não guarda.
 
 ---
