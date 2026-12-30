@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 9 — Auditoria (**aprovada**, 2026-12-30). A Etapa 10 (dashboard) aguarda autorização.
+**Etapa atual:** Etapa 10 — Dashboard (**implementada**, aguarda revisão, 2026-12-30). A Etapa 9 está aprovada.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -14,7 +14,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** autorizar a Etapa 10 (dashboard).
+**Próxima ação:** revisar a Etapa 10 (dashboard) e autorizar a Etapa 11 (entrega).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -282,20 +282,25 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 10 — DASHBOARD — ⏳ não iniciada
+### ETAPA 10 — DASHBOARD — 🟡 implementada (aguarda revisão)
 
-- [ ] Definir fórmulas dos indicadores.
-- [ ] Implementar total de projetos ativos.
-- [ ] Implementar tarefas por status.
-- [ ] Implementar tarefas atrasadas.
-- [ ] Implementar tarefas concluídas por período.
-- [ ] Implementar distribuição por prioridade.
-- [ ] Criar filtros por projeto e período.
-- [ ] Validar resultados com dados de teste.
+- [x] Definir fórmulas dos indicadores. *(D58: escopo, fórmulas e período.)*
+- [x] Implementar total de projetos ativos. *(`activeProjects`.)*
+- [x] Implementar tarefas por status. *(`tasksByStatus`, todas as colunas, inclusive zero.)*
+- [x] Implementar tarefas atrasadas. *(`overdueTasks`: em aberto, com prazo anterior a hoje.)*
+- [x] Implementar tarefas concluídas por período. *(`completedInPeriod`, pela data de conclusão.)*
+- [x] Implementar distribuição por prioridade. *(`openTasksByPriority`: só tarefas em aberto.)*
+- [x] Criar filtros por projeto e período. *(`GET /api/dashboard?projectId=&from=&to=`.)*
+- [x] Validar resultados com dados de teste. *(`DashboardIntegrationTest`.)*
 
 **Critério de aceite:** Indicadores refletem os dados persistidos e informam o período analisado.
 
 **Evidências e observações:**
+
+- `mvnw test` com **129 testes, 0 falhas** (`BUILD SUCCESS`). Cinco são do dashboard: indicadores com dados controlados (projeto arquivado e tarefa arquivada fora da conta), filtro por projeto com 404 sem acesso, isolamento entre usuários, período que afeta só as concluídas e validação de período (400).
+- Período padrão: últimos 30 dias, incluindo hoje. Máximo: 366 dias. Início maior que fim responde 400.
+- Somente backend, como as etapas 8 e 9. Não há tela de dashboard no plano; fica para revisão.
+- Não validado no navegador ainda.
 
 ---
 
@@ -521,7 +526,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
 | 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
 | 9. Auditoria | ✅ Concluída e aprovada | 2026-12-30 |
-| 10. Dashboard | ⏳ Não iniciada | |
+| 10. Dashboard | 🟡 Implementada (aguarda revisão) | 2026-12-30 |
 | 11. Entrega | ⏳ Não iniciada | |
 
 ---
