@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 9 — Auditoria (**implementada**, aguarda revisão, 2026-12-30). A Etapa 8 está aprovada.
+**Etapa atual:** Etapa 9 — Auditoria (**aprovada**, 2026-12-30). A Etapa 10 (dashboard) aguarda autorização.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -14,7 +14,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** revisar a Etapa 9 (auditoria) e autorizar a Etapa 10 (dashboard).
+**Próxima ação:** autorizar a Etapa 10 (dashboard).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -259,7 +259,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 9 — AUDITORIA — 🟡 implementada (aguarda revisão)
+### ETAPA 9 — AUDITORIA — ✅ concluída e aprovada (2026-12-30)
 
 - [x] Criar entidade de auditoria. *(`audit/AuditEvent.java`, ações em `AuditAction`.)*
 - [x] Criar migration. *(`V8__create_audit_events.sql`.)*
@@ -520,7 +520,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
 | 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
-| 9. Auditoria | 🟡 Implementada (aguarda revisão) | 2026-12-30 |
+| 9. Auditoria | ✅ Concluída e aprovada | 2026-12-30 |
 | 10. Dashboard | ⏳ Não iniciada | |
 | 11. Entrega | ⏳ Não iniciada | |
 
