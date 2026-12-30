@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 8 — Notificações (**implementada**, aguarda revisão, 2026-12-30). A Etapa 7 está aprovada.
+**Etapa atual:** Etapa 8 — Notificações (**aprovada**, 2026-12-30). A Etapa 9 (auditoria) aguarda autorização.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -12,9 +12,9 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Validação no navegador (2026-12-27, Etapa 7):** backend (8080) e Vite (5173) reais, com usuário `etapa7@korvia.test` criado pela API (banco de desenvolvimento). Verificado: criar comentário (aparece com autor e data); editar (exibe selo "editado"); excluir com confirmação em duas etapas (lista volta ao estado vazio); projeto arquivado exibe o aviso "Somente leitura" e oculta formulário, Editar e Excluir. A Etapa 7 segue aguardando revisão.
 
-**Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Aguarda revisão. A interface de notificações não foi feita.
+**Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** revisar a Etapa 8 e autorizar a Etapa 9 (auditoria).
+**Próxima ação:** autorizar a Etapa 9 (auditoria).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -229,7 +229,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ---
 
-### ETAPA 8 — NOTIFICAÇÕES — ✅ implementada (aguarda revisão)
+### ETAPA 8 — NOTIFICAÇÕES — ✅ concluída e aprovada (2026-12-30)
 
 - [x] Criar entidade de notificações. *(`notification/Notification.java`, tipos em `NotificationType`.)*
 - [x] Criar migration. *(`V7__create_notifications.sql`.)*
@@ -254,7 +254,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
   - Ana (criadora) entrou e viu "Bruno Teste comentou…"; marcou como lida e o contador zerou.
   - Conferido pela API: o aviso de prazo foi criado uma única vez, apesar do agendador rodar a cada minuto nesta sessão. A Ana não recebeu aviso de prazo.
   - Console do navegador sem erros.
-  - Etapa 8 aguarda aprovação do responsável.
+  - Etapa 8 aprovada pelo responsável em 2026-12-30.
 - Limitação: a notificação não guarda o título da tarefa (decisão de privacidade, D53). A lista mostra só os 8 primeiros caracteres do `taskId`, sem link para a tarefa, porque o link exige o id do projeto, que a notificação não guarda.
 
 ---
@@ -514,7 +514,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 5. Tarefas | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
-| 8. Notificações | ✅ Implementada (aguarda revisão) | 2026-12-30 |
+| 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
 | 9. Auditoria | ⏳ Não iniciada | |
 | 10. Dashboard | ⏳ Não iniciada | |
 | 11. Entrega | ⏳ Não iniciada | |
