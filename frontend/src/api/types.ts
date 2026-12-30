@@ -79,3 +79,22 @@ export interface TaskComment {
   createdAt: string;
   editedAt: string | null;
 }
+
+/** Tipo da notificação (NotificationType do backend). */
+export type NotificationType = "TASK_ASSIGNED" | "COMMENT_ADDED" | "DUE_SOON";
+
+/** Notificação (NotificationResponse do backend). Não traz o título da tarefa: busca-se pelo taskId. */
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  taskId: string;
+  actorId: string | null;
+  actorName: string | null;
+  read: boolean;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface UnreadCount {
+  count: number;
+}

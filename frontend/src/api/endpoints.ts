@@ -1,6 +1,16 @@
 import { apiRequest } from "./client";
 import { setAccessToken } from "./tokenStore";
-import type { Page, Project, Task, TaskComment, TaskStatus, TokenResponse, User } from "./types";
+import type {
+  Notification,
+  Page,
+  Project,
+  Task,
+  TaskComment,
+  TaskStatus,
+  TokenResponse,
+  UnreadCount,
+  User,
+} from "./types";
 
 // ---------- autenticação ----------
 
@@ -70,4 +80,19 @@ export function editComment(commentId: string, body: string): Promise<TaskCommen
 
 export function deleteComment(commentId: string): Promise<void> {
   return apiRequest<void>(`/comments/${commentId}`, { method: "DELETE" });
+}
+
+// ---------- notificações ----------
+
+/** Notificações do usuário, da mais nova para a mais antiga. */
+export function listNotifications(unreadOnly = false): Promise<Page<Notification>> {
+  return apiRequest<Page<Notification>>(`/notifications?unreadOnly=${unreadOnly}&size=20`);
+}
+
+export function unreadNotificationCount(): Promise<UnreadCount> {
+  return apiRequest<UnreadCount>("/notifications/unread-count");
+}
+
+export function markNotificationRead(notificationId: string): Promise<Notification> {
+  return apiRequest<Notification>(`/notifications/${notificationId}/read`, { method: "PATCH" });
 }

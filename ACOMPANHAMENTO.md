@@ -246,8 +246,9 @@ clv# Acompanhamento do desenvolvimento — Korvia
 **Evidências e observações:**
 - Comando executado: `backend\mvnw.cmd test`. Resultado: `Tests run: 118, Failures: 0, Errors: 0`, `BUILD SUCCESS`, com o PostgreSQL do Korvia (porta 5434) iniciado com `pg_ctl`.
 - Problema encontrado e corrigido: `NotificationNotFoundException` não tinha handler, então a resposta 404 virava erro de servidor. Passou a ser mapeada junto de `CommentNotFoundException`.
-- Limitação: a interface ainda não mostra notificações nem o contador. Isso fica para a etapa de frontend correspondente; a validação no navegador não foi feita nesta etapa.
-- Limitação: a notificação não guarda o título da tarefa (decisão de privacidade, D53). A interface precisará buscar a tarefa pelo `taskId`.
+- Interface (frontend): menu "Notificações" no cabeçalho, com contador de não lidas (atualizado a cada minuto), lista e "Marcar como lida". Verificação: `npm run typecheck` ok, `npm test` com 29 testes passando, `npm run build` ok.
+- **Validação no navegador: pendente.** A extensão do Chrome não estava conectada na sessão, então o fluxo (login como responsável, aviso de atribuição, comentário, prazo, marcar como lida) ainda não foi conferido na tela. Enquanto isso, a etapa fica como "aguarda revisão".
+- Limitação: a notificação não guarda o título da tarefa (decisão de privacidade, D53). A lista mostra só os 8 primeiros caracteres do `taskId`, sem link para a tarefa, porque o link exige o id do projeto, que a notificação não guarda.
 
 ---
 
