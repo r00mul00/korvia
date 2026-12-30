@@ -4,11 +4,15 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 7 — Comentários (**implementada**, falta validar a interface no navegador).
+**Etapa atual:** Etapa 7 — Comentários (**aprovada** em 2026-12-27). Aguardando autorização para a Etapa 8.
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
-**Próxima ação:** revisar a Etapa 6 e autorizar a Etapa 7 (comentários e colaboração).
+**Revalidação (2026-12-27, Etapa 7):** `backend\mvnw.cmd test`: 112 testes, 0 falhas, `BUILD SUCCESS`, com o PostgreSQL do Korvia (porta 5434) iniciado manualmente com `pg_ctl`. `npm test`: 23 testes passando; `npm run typecheck` e `npm run build`: ok.
+
+**Validação no navegador (2026-12-27, Etapa 7):** backend (8080) e Vite (5173) reais, com usuário `etapa7@korvia.test` criado pela API (banco de desenvolvimento). Verificado: criar comentário (aparece com autor e data); editar (exibe selo "editado"); excluir com confirmação em duas etapas (lista volta ao estado vazio); projeto arquivado exibe o aviso "Somente leitura" e oculta formulário, Editar e Excluir. A Etapa 7 segue aguardando revisão.
+
+**Próxima ação:** autorizar a Etapa 8 (notificações).
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -495,8 +499,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 4. Projetos e membros | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 5. Tarefas | ✅ Concluída (aguarda revisão) | 2026-12-19 |
 | 6. Quadro Kanban | ✅ Concluída (aguarda revisão) | 2026-12-19 |
-| 6. Kanban | ⏳ Não iniciada | |
-| 7. Comentários | 🟡 Implementada (falta validar no navegador) | |
+| 7. Comentários | ✅ Concluída e aprovada | 2026-12-27 |
 | 8. Notificações | ⏳ Não iniciada | |
 | 9. Auditoria | ⏳ Não iniciada | |
 | 10. Dashboard | ⏳ Não iniciada | |
