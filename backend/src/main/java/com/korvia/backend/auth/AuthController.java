@@ -4,6 +4,7 @@ import com.korvia.backend.auth.dto.LoginRequest;
 import com.korvia.backend.auth.dto.RegisterRequest;
 import com.korvia.backend.auth.dto.TokenResponse;
 import com.korvia.backend.user.UserResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -36,10 +37,12 @@ public class AuthController {
 
     private final AuthService authService;
     private final TokenService tokenService;
+    private final LoginThrottle loginThrottle;
 
-    public AuthController(AuthService authService, TokenService tokenService) {
+    public AuthController(AuthService authService, TokenService tokenService, LoginThrottle loginThrottle) {
         this.authService = authService;
         this.tokenService = tokenService;
+        this.loginThrottle = loginThrottle;
     }
 
     @PostMapping("/register")
@@ -48,9 +51,24 @@ public class AuthController {
         return authService.register(request);
     }
 
+    /**
+     * Login com limite de tentativas falhas (D65). O limite é verificado antes da senha ser conferida,
+     * e cada falha conta para a conta e para o endereço de origem.
+     */
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
-        return withSession(authService.login(request));
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request,
+                                               HttpServletRequest httpRequest) {
+        String clientAddress = httpRequest.getRemoteAddr();
+        loginThrottle.ensureNotBlocked(clientAddress, request.email());
+        IssuedTokens tokens;
+        try {
+            tokens = authService.login(request);
+        } catch (InvalidCredentialsException ex) {
+            loginThrottle.recordFailure(clientAddress, request.email());
+            throw ex;
+        }
+        loginThrottle.recordSuccess(request.email());
+        return withSession(tokens);
     }
 
     @PostMapping("/refresh")

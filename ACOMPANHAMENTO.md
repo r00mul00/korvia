@@ -4,7 +4,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 ## 0. Onde paramos
 
-**Etapa atual:** Etapa 11 — Qualidade e entrega (**implementada**, aguarda revisão, 2026-12-30). A Etapa 10 está aprovada. Pendências na própria etapa: limite de login, execução do CI no GitHub, instalação do zero.
+**Etapa atual:** Etapa 11 — Qualidade e entrega (**implementada**, aguarda revisão, 2026-12-30). A Etapa 10 está aprovada. Pendências na própria etapa: execução do CI no GitHub e instalação do zero. O limite de tentativas de login foi implementado nesta sessão (D65).
 
 **Evidência:** `mvnw test` com 62 testes passando (2 da Etapa 1, 9 da Etapa 2, 29 da Etapa 3, 22 da Etapa 4). Detalhes na Sessão 06.
 
@@ -14,7 +14,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Etapa 8 (notificações):** implementada no backend, com `mvnw test` em 118 testes, 0 falhas (`BUILD SUCCESS`). Interface no cabeçalho implementada e validada no navegador (2026-12-30). Aprovada pelo responsável em 2026-12-30.
 
-**Próxima ação:** revisar a Etapa 11 e decidir como fazer o limite de tentativas de login. Depois do push, conferir a execução do CI no GitHub.
+**Próxima ação:** revisar a Etapa 11. Depois do push, conferir a execução do CI no GitHub e testar a instalação do zero com PostgreSQL novo.
 
 **Decisão tomada:** access token em memória e refresh token em cookie `HttpOnly` (D29). O backend já foi ajustado. O frontend seguirá isso na Etapa 6.
 
@@ -311,7 +311,7 @@ clv# Acompanhamento do desenvolvimento — Korvia
 - [x] Configurar Swagger/OpenAPI. *(springdoc 3.2.0, em `/swagger-ui.html`. D62.)*
 - [x] Configurar logs estruturados. *(Perfil `prod` com formato ECS. Desenvolvimento segue legível. D63.)*
 - [x] Configurar tratamento global de exceções. *(Rede de segurança para erros não previstos, sem vazar detalhe. D64.)*
-- [~] Revisar segurança e permissões. *(Revisão em `docs/SEGURANCA.md`, seção 9. Dois itens corrigidos. **Limite de tentativas de login segue aberto**, por exigir decisão de arquitetura.)*
+- [x] Revisar segurança e permissões. *(Revisão em `docs/SEGURANCA.md`, seção 9. Dois itens corrigidos. Limite de tentativas de login implementado em D65: 5 falhas por conta e 30 por endereço, em 15 min, com 429 e `Retry-After`.)*
 - [x] Configurar Docker Compose completo. *(Não aplicável: Docker fora do escopo, D09. Registrado como D61.)*
 - [~] Configurar GitHub Actions. *(`.github/workflows/ci.yml`, com backend e frontend. **Ainda não executado no GitHub**: só depois do push. O YAML não pôde ser validado localmente.)*
 - [x] Criar README final. *(Instalação, testes, estrutura e primeiro administrador.)*
@@ -323,10 +323,10 @@ clv# Acompanhamento do desenvolvimento — Korvia
 
 **Evidências e observações:**
 
-- `mvnw test`: **141 testes, 0 falhas** (`BUILD SUCCESS`), tanto no repositório de trabalho quanto em clone limpo do commit `b2d8743`.
+- `mvnw test`: **148 testes, 0 falhas** (`BUILD SUCCESS`) após o limite de login (141 anteriores, mais 6 unitários de `LoginThrottleTest` e 1 de integração). Clone limpo do commit `b2d8743`: 141 testes.
 - Frontend no clone limpo: `npm ci`, `npm run typecheck`, `npm test` (29 testes) e `npm run build`, todos com código de saída 0.
 - Capturas tiradas no navegador, com backend e Vite locais e dados de demonstração criados pela API no banco de desenvolvimento.
-- Pendências desta etapa: limite de tentativas de login (rate limiting); execução do CI no GitHub; teste de instalação do zero com PostgreSQL novo.
+- Pendências desta etapa: execução do CI no GitHub; teste de instalação do zero com PostgreSQL novo.
 
 ---
 
@@ -455,7 +455,7 @@ Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
 | Mockito avisa sobre agente de inicialização em futuras versões do JDK | 1 | Baixa | Aberto | Não bloqueia. Ao atualizar o JDK, configurar o agente no `pom.xml`. |
 | Spring Boot 3.x sem suporte open source | 1 | Alta | Resolvido por decisão | Adotado Spring Boot 4.2.0 (D03). |
 | Onde o navegador guarda o access e o refresh token | 6 | Alta | Resolvido | Access token em memória; refresh token em cookie `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/auth` (D29). Backend ajustado na Etapa 3. Frontend na Etapa 6. |
-| Sem limite de tentativas de login (força bruta) | 11 | Média | Aberto | Rate limiting na Etapa 11. |
+| Sem limite de tentativas de login (força bruta) | 11 | Média | Resolvido | Limite em memória por conta e por endereço (D65). Reinício zera o contador. |
 | Não há endpoint para promover usuário a ADMIN | 4 | Média | Aberto | Primeiro admin criado por SQL: `UPDATE users SET role = 'ADMIN' WHERE email = '...';`. Gestão de usuários pelo admin na Etapa 4 ou 11. |
 | Versão exata do React 19 não confirmada | 6 | Baixa | Aberto | Verificar no npm ao iniciar a Etapa 6 (D05). |
 | Node 26 instalado; Vite 8 exige Node 20.19+ ou 22.12+ | 6 | Baixa | Aberto | Compatível. Recomendado fixar Node LTS no `engines` do `package.json`. |
@@ -532,7 +532,7 @@ Uma funcionalidade só é marcada como concluída quando:
 | 8. Notificações | ✅ Concluída e aprovada | 2026-12-30 |
 | 9. Auditoria | ✅ Concluída e aprovada | 2026-12-30 |
 | 10. Dashboard | ✅ Concluída e aprovada | 2026-12-30 |
-| 11. Entrega | 🟡 Implementada (aguarda revisão, com pendências) | 2026-12-30 |
+| 11. Entrega | 🟡 Implementada (aguarda revisão, com pendências de CI e instalação do zero) | 2026-12-30 |
 
 ---
 

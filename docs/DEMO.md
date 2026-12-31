@@ -35,6 +35,6 @@ curl -H "Authorization: Bearer TOKEN" "http://localhost:8080/api/projects/PROJEC
 
 ## Pontos de atenção para a conversa
 
-- **Limite de tentativas de login ainda não existe.** Está registrado em [docs/SEGURANCA.md](SEGURANCA.md), seção 9, como pendência aberta.
+- **Limite de tentativas de login** existe desde a Etapa 11 (D65): 5 falhas por conta ou 30 por endereço em 15 min, com resposta 429. O contador é em memória.
 - **Não há tela de dashboard nem de histórico.** Os indicadores e o histórico estão disponíveis pela API e pela documentação interativa. As telas ficam para uma próxima etapa, se houver interesse.
 - **Não há Docker.** Decisão D09: o PostgreSQL é instalado localmente, e o CI usa um serviço PostgreSQL do próprio GitHub Actions.

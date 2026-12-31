@@ -81,7 +81,7 @@ A aplicação não sobe se:
 
 | Limitação | Risco | Tratamento previsto |
 |---|---|---|
-| Não há limite de tentativas de login | Ataque de força bruta | Pendente, ver seção 9 |
+| Limite de tentativas de login em memória (D65): reinício zera o contador e não é compartilhado entre instâncias | Força bruta entre reinícios ou em várias instâncias | Migrar para banco ou cache compartilhado se houver mais de uma instância |
 | Não há endpoint para promover usuário a `ADMIN` | Primeiro administrador precisa ser criado por SQL | Gestão de usuários pelo próprio admin (Etapa 4 ou 11) |
 | Logout revoga só o refresh token | Access token continua válido até expirar (até 15 min) | Aceito pelo curto prazo. Lista de revogação não é necessária no MVP. |
 | Não há recuperação de senha | Usuário sem acesso precisa de intervenção manual | Só será feita se houver serviço de e-mail configurado (fora do MVP) |
@@ -109,5 +109,5 @@ Revisão feita sobre o código e os testes de integração. Cada item indica a e
 
 | Pendência | Situação | Por que não foi feita agora |
 |---|---|---|
-| Limite de tentativas de login (rate limiting) | **Aberta** | Exige decidir onde guardar o contador (memória ou banco) e como tratar IP atrás de proxy. Escolha de arquitetura a confirmar com o responsável. |
+| Limite de tentativas de login (rate limiting) | **Implementada (D65)** | 5 falhas por conta e 30 por endereço de origem, em 15 min. Contador em memória. Atrás de proxy, configurar o encaminhamento de IP antes de depender do limite por cliente. |
 | Gestão de administradores por tela | Aberta | Promoção é feita por SQL (README). Fora do escopo do MVP. |

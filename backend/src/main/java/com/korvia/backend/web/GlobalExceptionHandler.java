@@ -2,6 +2,7 @@ package com.korvia.backend.web;
 
 import com.korvia.backend.auth.InvalidCredentialsException;
 import com.korvia.backend.auth.InvalidRefreshTokenException;
+import com.korvia.backend.auth.TooManyLoginAttemptsException;
 import com.korvia.backend.common.ConflictException;
 import com.korvia.backend.notification.NotificationNotFoundException;
 import com.korvia.backend.comment.CommentNotFoundException;
@@ -18,6 +19,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -61,6 +63,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
     public ResponseEntity<ApiError> handleUnauthorized(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, null);
+    }
+
+    /** Login bloqueado por excesso de tentativas falhas (D65). */
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<ApiError> handleTooManyAttempts(TooManyLoginAttemptsException ex,
+                                                          HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
+                .body(build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, null).getBody());
     }
 
     /** Requisição sem token válido em rota protegida. */
