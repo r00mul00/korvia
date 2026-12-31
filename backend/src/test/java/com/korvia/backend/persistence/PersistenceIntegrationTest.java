@@ -28,12 +28,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Testes de persistência da Etapa 2, contra o PostgreSQL real (perfil test).
- *
- * Cada teste roda em uma transação que sofre rollback ao final, então os testes não deixam dados no banco.
- * As restrições são testadas pelo banco, e não só pelo Java: o banco é a última linha de defesa.
- */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -120,7 +114,6 @@ class PersistenceIntegrationTest {
         Task task = taskRepository.saveAndFlush(
                 new Task(project, "Tarefa", null, owner, TaskPriority.LOW, null));
 
-        // Tentativa de contornar o domínio: marca DONE direto no SQL, sem data de conclusão.
         assertThatThrownBy(() -> jdbcTemplate.update(
                 "UPDATE tasks SET status = 'DONE' WHERE id = ?", task.getId()))
                 .isInstanceOf(DataIntegrityViolationException.class);
@@ -133,7 +126,6 @@ class PersistenceIntegrationTest {
         Task task = taskRepository.saveAndFlush(
                 new Task(project, "Tarefa", null, owner, TaskPriority.MEDIUM, null));
 
-        // Caminho válido até DONE: BACKLOG -> TODO -> IN_PROGRESS -> IN_REVIEW -> DONE.
         task.changeStatus(TaskStatus.TODO);
         task.changeStatus(TaskStatus.IN_PROGRESS);
         task.changeStatus(TaskStatus.IN_REVIEW);

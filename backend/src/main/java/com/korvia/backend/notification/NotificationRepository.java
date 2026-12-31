@@ -19,13 +19,8 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     long countByRecipientIdAndReadAtIsNull(UUID recipientId);
 
-    /** Busca só pelo destinatário: notificação de outro usuário responde 404, como se não existisse. */
     Optional<Notification> findByIdAndRecipientId(UUID id, UUID recipientId);
 
-    /**
-     * Insere a notificação se ainda não existir para o destinatário (ON CONFLICT).
-     * Retorna 1 quando inseriu e 0 quando já existia. Seguro mesmo com duas transações concorrentes.
-     */
     @Modifying
     @Query(value = """
             INSERT INTO notifications (id, recipient_id, type, task_id, actor_id, dedupe_key, created_at)

@@ -16,7 +16,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Vínculo entre um usuário e um projeto, com o papel dele naquele projeto. */
 @Entity
 @Table(name = "project_members")
 public class ProjectMember {
@@ -40,7 +39,6 @@ public class ProjectMember {
     @Column(name = "joined_at", nullable = false)
     private Instant joinedAt;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected ProjectMember() {
     }
 

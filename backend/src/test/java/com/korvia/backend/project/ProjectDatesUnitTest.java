@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
-/** Regra de datas do projeto: o prazo final não pode ser anterior ao início (sem banco). */
 class ProjectDatesUnitTest {
 
     @Test

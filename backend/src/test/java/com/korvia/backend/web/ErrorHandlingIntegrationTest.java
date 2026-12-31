@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Testes da Etapa 11: erros padronizados, documentação da API e a rede de segurança de erro inesperado. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -74,7 +73,6 @@ class ErrorHandlingIntegrationTest {
                 .andExpect(jsonPath("$.paths['/api/projects/{projectId}/history']").exists());
     }
 
-    /** Rota de teste que sempre falha, para exercitar a rede de segurança. Só existe neste teste. */
     @RestController
     static class FailingController {
         @GetMapping("/api/teste-falha")

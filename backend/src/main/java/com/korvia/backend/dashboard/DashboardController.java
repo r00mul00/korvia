@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Indicadores do dashboard. Filtros opcionais: projectId e o período (from/to, datas ISO). */
 @RestController
 public class DashboardController {
 

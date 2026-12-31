@@ -19,7 +19,6 @@ export function BoardPage() {
     enabled: projectId !== "",
   });
 
-  // Uma consulta por coluna, usando o filtro de status do backend.
   const columns = useQueries({
     queries: COLUMNS.map((column) => ({
       queryKey: taskKeys.column(projectId, column.status),
@@ -30,10 +29,7 @@ export function BoardPage() {
 
   const moveTask = useMoveTask(projectId);
   const [dropTarget, setDropTarget] = useState<TaskStatus | null>(null);
-  // Durante o arrastar, o navegador não deixa ler dataTransfer no dragover.
-  // Por isso a tarefa arrastada fica guardada aqui, desde o dragstart.
   const dragging = useRef<Task | null>(null);
-  // Tarefa com o painel de comentários aberto (null = fechado).
   const [commentTask, setCommentTask] = useState<Task | null>(null);
 
   if (project.isError) {
@@ -61,7 +57,7 @@ export function BoardPage() {
 
   function handleDragOver(event: DragEvent<HTMLElement>, status: TaskStatus) {
     if (acceptsDrop(dragging.current, status)) {
-      event.preventDefault(); // sem isso o navegador não aceita o drop
+      event.preventDefault();
       setDropTarget(status);
     }
   }
@@ -69,7 +65,7 @@ export function BoardPage() {
   function handleDrop(event: DragEvent<HTMLElement>, status: TaskStatus) {
     event.preventDefault();
     setDropTarget(null);
-    // Captura a tarefa antes de limpar a referência: a validação precisa dela.
+
     const task = dragging.current;
     dragging.current = null;
     if (task && acceptsDrop(task, status)) move(task, status);

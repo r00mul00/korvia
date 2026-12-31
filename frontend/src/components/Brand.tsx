@@ -1,4 +1,3 @@
-/** Logotipo: corvo (símbolo) e nome. O corvo é decorativo, então o nome fica como texto para leitores de tela. */
 export function Brand() {
   return (
     <div className="brand">

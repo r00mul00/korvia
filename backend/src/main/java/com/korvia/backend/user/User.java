@@ -15,12 +15,6 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * Usuário da plataforma.
- *
- * Decisão: o construtor normaliza o e-mail para minúsculas. Assim, "Ana@X.com" e "ana@x.com"
- * não podem existir como contas diferentes. O banco reforça a mesma regra com um CHECK.
- */
 @Entity
 @Table(name = "users")
 public class User {
@@ -51,7 +45,6 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected User() {
     }
 

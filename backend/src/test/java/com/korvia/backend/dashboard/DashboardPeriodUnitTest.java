@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
-/** Regras puras do período do dashboard (sem banco). */
 class DashboardPeriodUnitTest {
 
     @Test

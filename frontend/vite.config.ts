@@ -1,9 +1,6 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config"; // aceita também a chave "test"
+import { defineConfig } from "vitest/config";
 
-// Em desenvolvimento, o frontend e a API ficam na mesma origem (D31).
-// /api é encaminhado ao backend, então o cookie do refresh token funciona sem CORS.
-// Assim o cookie HttpOnly (Path=/api/auth) é enviado e recebido normalmente.
 export default defineConfig({
   plugins: [react()],
   server: {

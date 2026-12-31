@@ -22,12 +22,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Tarefa de um projeto.
- *
- * Invariante: completedAt é preenchida exatamente quando status == DONE.
- * Esta classe mantém a regra em changeStatus(), e o banco reforça a mesma regra com um CHECK.
- */
 @Entity
 @Table(name = "tasks")
 public class Task {
@@ -50,7 +44,6 @@ public class Task {
     @JoinColumn(name = "creator_id", nullable = false)
     private User creator;
 
-    /** Responsável pela tarefa. Opcional. Que ele seja membro do projeto é regra do Service (Etapa 5). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignee_id")
     private User assignee;
@@ -82,7 +75,6 @@ public class Task {
     @Column(name = "version", nullable = false)
     private long version;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected Task() {
     }
 
@@ -97,13 +89,9 @@ public class Task {
         this.status = TaskStatus.BACKLOG;
     }
 
-    /**
-     * Altera o status mantendo a invariante de conclusão.
-     * Não valida transições: isso será feito pelo Service na Etapa 5.
-     */
     public void changeStatus(TaskStatus newStatus) {
         if (newStatus == this.status) {
-            return; // mesmo status: nada a fazer
+            return;
         }
         if (!this.status.canTransitionTo(newStatus)) {
             throw new ConflictException(
@@ -117,7 +105,6 @@ public class Task {
         this.assignee = newAssignee;
     }
 
-    /** Edição dos dados. Status e responsável têm métodos próprios, com as suas regras. */
     public void updateDetails(String title, String description, TaskPriority priority, LocalDate dueDate) {
         this.title = title.trim();
         this.description = description;
@@ -125,7 +112,6 @@ public class Task {
         this.dueDate = dueDate;
     }
 
-    /** Arquivamento: a tarefa deixa de aparecer nas listagens padrão, mas o registro é preservado. */
     public void archive() {
         if (this.archivedAt == null) {
             this.archivedAt = Instant.now();
@@ -140,7 +126,6 @@ public class Task {
         return status != TaskStatus.DONE;
     }
 
-    /** Atrasada: não concluída e com prazo anterior a hoje (definição da especificação). */
     public boolean isOverdueOn(LocalDate today) {
         return isOpen() && dueDate != null && dueDate.isBefore(today);
     }

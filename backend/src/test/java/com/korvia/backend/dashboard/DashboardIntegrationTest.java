@@ -28,7 +28,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Testes de integração da Etapa 10: indicadores, escopo de acesso, filtros e período. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -44,11 +43,6 @@ class DashboardIntegrationTest {
     @Autowired
     private TokenService tokenService;
 
-    /**
-     * Cenário: owner tem o projeto A (ativo) e o B (arquivado).
-     * Em A: T1 BACKLOG LOW vencida ontem; T2 concluída hoje (DONE); T3 BACKLOG HIGH vence hoje;
-     * T4 arquivada (não conta). Em B: T5 arquivada junto com o projeto (não conta).
-     */
     @Test
     void indicatorsCountOnlyActiveProjectsAndUnarchivedTasks() throws Exception {
         User owner = newUser();
@@ -119,7 +113,6 @@ class DashboardIntegrationTest {
         moveToDone(owner, taskId);
         LocalDate yesterday = LocalDate.now().minusDays(1);
 
-        // Concluída hoje não aparece num período que termina ontem.
         mockMvc.perform(get("/api/dashboard?from=" + yesterday.minusDays(1) + "&to=" + yesterday)
                         .header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(status().isOk())
@@ -127,7 +120,6 @@ class DashboardIntegrationTest {
                 .andExpect(jsonPath("$.from").value(yesterday.minusDays(1).toString()))
                 .andExpect(jsonPath("$.to").value(yesterday.toString()));
 
-        // Período que inclui hoje.
         mockMvc.perform(get("/api/dashboard?from=" + LocalDate.now() + "&to=" + LocalDate.now())
                         .header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(jsonPath("$.completedInPeriod").value(1));
@@ -143,8 +135,6 @@ class DashboardIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(status().isBadRequest());
     }
-
-    // ---------- Auxiliares ----------
 
     private void moveToDone(User owner, String taskId) throws Exception {
         for (String next : new String[] {"TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"}) {

@@ -7,7 +7,6 @@ import com.korvia.backend.audit.AuditEvent;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Visão pública de um registro de auditoria. Nunca traz e-mail nem dados de autenticação. */
 public record AuditEventResponse(
         UUID id,
         Instant occurredAt,
@@ -18,7 +17,6 @@ public record AuditEventResponse(
         AuditAction action,
         String summary) {
 
-    /** Deve ser chamado dentro da transação (acessa o ator, lazy). */
     public static AuditEventResponse from(AuditEvent e) {
         return new AuditEventResponse(
                 e.getId(),

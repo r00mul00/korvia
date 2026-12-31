@@ -449,7 +449,7 @@ Detalhado em [docs/DECISOES.md](docs/DECISOES.md).
 |---|---|---|---|---|
 | Docker Desktop iniciado por mim no início da sessão (comando `Start-Process`). Pode ainda estar aberto | 1 | Baixa | Pendente | Fechar manualmente, se desejar. Nenhum container foi criado. |
 | Docker Compose não será usado | 1 | Média | Resolvido por decisão | D09. Itens correspondentes marcados como não aplicáveis. |
-| Instância PostgreSQL do Korvia (porta 5434) não é serviço do Windows: não inicia com o PC | 1 | Média | Aberto | Iniciar antes de rodar os testes: `"C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe" -D "C:\Users\ROMULO\korvia-pgdata" -o "-p 5434" -l "C:\Users\ROMULO\korvia-pgdata\server.log" start`. Parar: trocar `start` por `stop`. Senha do superusuário em `POSTGRES_ADMIN_PASSWORD` no `.env`. |
+| Instância PostgreSQL do Korvia (porta 5434) não é serviço do Windows: não inicia com o PC | 1 | Média | Aberto | Iniciar antes de rodar os testes: `"C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe" -D "%USERPROFILE%\korvia-pgdata" -o "-p 5434" -l "%USERPROFILE%\korvia-pgdata\server.log" start`. Parar: trocar `start` por `stop`. Senha do superusuário em `POSTGRES_ADMIN_PASSWORD` no `.env`. |
 | Variáveis `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` definidas no ambiente do usuário por outro projeto | 1 | Média | Resolvido | Korvia usa prefixo `KORVIA_` (D11). Variáveis globais não foram alteradas; o usuário pode revisá-las. |
 | Maven não instalado no PATH | 1 | Baixa | Resolvido | Uso do Maven Wrapper (`backend\mvnw.cmd`). |
 | Mockito avisa sobre agente de inicialização em futuras versões do JDK | 1 | Baixa | Aberto | Não bloqueia. Ao atualizar o JDK, configurar o agente no `pom.xml`. |

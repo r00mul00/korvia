@@ -5,16 +5,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Colunas do quadro Kanban, na ordem do fluxo de trabalho.
- *
- * As transições permitidas ficam aqui, em um único lugar, para que a regra seja testada
- * sem banco e não possa ser contornada por um endpoint novo.
- *
- *   BACKLOG -> TODO -> IN_PROGRESS -> IN_REVIEW -> DONE
- *
- * Voltas são permitidas um passo por vez. DONE só pode ser reaberta para IN_REVIEW.
- */
 public enum TaskStatus {
     BACKLOG,
     TODO,

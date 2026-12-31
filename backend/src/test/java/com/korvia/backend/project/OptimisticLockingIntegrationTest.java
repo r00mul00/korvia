@@ -19,13 +19,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.UUID;
 
-/**
- * Prova do controle otimista (@Version): duas transações leem o mesmo projeto,
- * a primeira grava, e a segunda é recusada em vez de sobrescrever em silêncio.
- *
- * Sem @Transactional: as duas transações precisam ser reais e independentes, então os dados são
- * gravados de verdade e removidos no fim do teste.
- */
 @SpringBootTest
 @ActiveProfiles("test")
 class OptimisticLockingIntegrationTest {
@@ -48,7 +41,7 @@ class OptimisticLockingIntegrationTest {
     @AfterEach
     void cleanUp() {
         if (projectId != null) {
-            jdbcTemplate.update("delete from projects where id = ?", projectId); // remove membros por cascata
+            jdbcTemplate.update("delete from projects where id = ?", projectId);
         }
         if (userId != null) {
             jdbcTemplate.update("delete from users where id = ?", userId);
@@ -70,7 +63,6 @@ class OptimisticLockingIntegrationTest {
             first.getTransaction().begin();
             second.getTransaction().begin();
 
-            // Ambas leem a mesma versão do projeto.
             Project editorA = first.find(Project.class, projectId);
             Project editorB = second.find(Project.class, projectId);
 
@@ -91,7 +83,6 @@ class OptimisticLockingIntegrationTest {
             second.close();
         }
 
-        // O banco guarda a alteração de A, não a de B.
         String name = jdbcTemplate.queryForObject("select name from projects where id = ?", String.class, projectId);
         assertThat(name).isEqualTo("Alterado por A");
     }

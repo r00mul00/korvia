@@ -31,7 +31,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Testes de integração da Etapa 9: registro, dados sensíveis, acesso ao histórico e imutabilidade. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -70,7 +69,6 @@ class AuditIntegrationTest {
         String body = result.getResponse().getContentAsString();
         assertThat(actions(body)).containsExactly("PROJECT_UPDATED", "PROJECT_CREATED");
         assertThat(summaryOf(body, "PROJECT_UPDATED")).isEqualTo("Campos alterados: nome, descrição.");
-        // O conteúdo dos campos livres nunca vai para o histórico.
         assertThat(body).doesNotContain("confidencial").doesNotContain("reservado");
         mockMvc.perform(get("/api/projects/" + projectId + "/history").header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(jsonPath("$.content[0].actorId").value(owner.getId().toString()))
@@ -106,7 +104,7 @@ class AuditIntegrationTest {
                         .content("{\"status\":\"TODO\"}"))
                 .andExpect(status().isOk());
         assign(owner, taskId, member);
-        assign(owner, taskId, member); // mesmo responsável: sem novo registro
+        assign(owner, taskId, member);
 
         MvcResult result = history("/api/tasks/" + taskId + "/history", owner);
         String body = result.getResponse().getContentAsString();
@@ -115,7 +113,6 @@ class AuditIntegrationTest {
         assertThat(JsonPath.<String>read(body, "$.content[0].occurredAt")).isNotBlank();
         assertThat(JsonPath.<String>read(body, "$.content[0].actorId")).isEqualTo(owner.getId().toString());
 
-        // O histórico do projeto também traz os eventos da tarefa.
         assertThat(actions(history("/api/projects/" + projectId + "/history", owner).getResponse().getContentAsString()))
                 .contains("TASK_STATUS_CHANGED", "TASK_ASSIGNEE_CHANGED");
     }
@@ -147,13 +144,11 @@ class AuditIntegrationTest {
     void auditRowsCannotBeChangedOrDeletedEvenWithDirectSql() throws Exception {
         User owner = newUser(UserRole.USER);
         createProject(owner, "Projeto", null);
-        auditEvents.flush(); // garante que o registro existe no banco antes do SQL direto
+        auditEvents.flush();
 
         assertThatThrownBy(() -> jdbc.update("UPDATE audit_events SET summary = 'alterado'"))
                 .isInstanceOf(DataAccessException.class);
     }
-
-    // ---------- Auxiliares ----------
 
     private static List<String> actions(String body) {
         return JsonPath.read(body, "$.content[*].action");

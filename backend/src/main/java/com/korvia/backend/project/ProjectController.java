@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/** Projetos. Regras no ProjectService; permissões no ProjectAccess. */
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
@@ -42,7 +41,6 @@ public class ProjectController {
         return projectService.create(CurrentUser.from(jwt), request);
     }
 
-    /** Listagem paginada. Filtro opcional: ?status=ACTIVE ou ?status=ARCHIVED. */
     @GetMapping
     public Page<ProjectResponse> list(@AuthenticationPrincipal Jwt jwt,
                                       @RequestParam(required = false) ProjectStatus status,
@@ -62,7 +60,6 @@ public class ProjectController {
         return projectService.update(CurrentUser.from(jwt), projectId, request);
     }
 
-    /** Arquiva o projeto. O registro não é apagado (ver ProjectService.archive). */
     @DeleteMapping("/{projectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void archive(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID projectId) {

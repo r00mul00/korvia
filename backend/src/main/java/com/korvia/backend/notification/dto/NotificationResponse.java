@@ -6,10 +6,6 @@ import com.korvia.backend.notification.NotificationType;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Visão pública da notificação. Não traz título nem texto do comentário:
- * o usuário busca a tarefa pelo taskId, e isso só funciona se ele ainda tiver acesso.
- */
 public record NotificationResponse(
         UUID id,
         NotificationType type,
@@ -20,7 +16,6 @@ public record NotificationResponse(
         Instant createdAt,
         Instant readAt) {
 
-    /** Deve ser chamado dentro da transação (acessa relações lazy). */
     public static NotificationResponse from(Notification n) {
         return new NotificationResponse(
                 n.getId(),

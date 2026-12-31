@@ -20,7 +20,6 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       await register(email, password, fullName);
-      // Após o cadastro, entra pelo contexto (não direto na API), para o estado da sessão ficar certo.
       await signIn(email, password);
       navigate("/", { replace: true });
     } catch (err) {

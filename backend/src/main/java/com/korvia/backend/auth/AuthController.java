@@ -19,20 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
 
-/**
- * Endpoints públicos de autenticação.
- *
- * O refresh token trafega somente em cookie HttpOnly (decisão D29): o JavaScript do navegador não consegue lê-lo.
- * Sem regra de negócio aqui: ela fica no AuthService.
- */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    /** Nome do cookie que guarda o refresh token. */
     static final String REFRESH_COOKIE = "korvia_refresh";
 
-    /** Restringe o cookie às rotas de autenticação: ele não é enviado às demais rotas da API. */
     private static final String COOKIE_PATH = "/api/auth";
 
     private final AuthService authService;
@@ -51,10 +43,6 @@ public class AuthController {
         return authService.register(request);
     }
 
-    /**
-     * Login com limite de tentativas falhas (D65). O limite é verificado antes da senha ser conferida,
-     * e cada falha conta para a conta e para o endereço de origem.
-     */
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request,
                                                HttpServletRequest httpRequest) {
@@ -80,7 +68,6 @@ public class AuthController {
         return withSession(authService.refresh(refreshToken));
     }
 
-    /** Logout é idempotente: sem cookie, ainda assim apaga o cookie e responde 204. */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             @CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken) {
@@ -92,7 +79,6 @@ public class AuthController {
                 .build();
     }
 
-    /** Monta a resposta: access token no corpo, refresh token no cookie. */
     private ResponseEntity<TokenResponse> withSession(IssuedTokens tokens) {
         ResponseCookie cookie = refreshCookie(tokens.refreshToken(), tokenService.refreshTokenLifetime());
         return ResponseEntity.ok()
@@ -102,9 +88,9 @@ public class AuthController {
 
     private static ResponseCookie refreshCookie(String value, Duration maxAge) {
         return ResponseCookie.from(REFRESH_COOKIE, value)
-                .httpOnly(true)      // JavaScript não consegue ler
-                .secure(true)        // só trafega por HTTPS (navegadores aceitam em localhost)
-                .sameSite("Strict")  // não é enviado em requisições vindas de outro site
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
                 .path(COOKIE_PATH)
                 .maxAge(maxAge)
                 .build();

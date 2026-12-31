@@ -28,10 +28,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Testes de integração da Etapa 4: projetos, membros e papéis, pela camada HTTP completa.
- * Os usuários são criados direto no banco e autenticados por TokenService, o que deixa o foco nas regras.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -46,8 +42,6 @@ class ProjectIntegrationTest {
 
     @Autowired
     private TokenService tokenService;
-
-    // ---------- Criação e consulta ----------
 
     @Test
     void creatorBecomesOwnerAndResponsible() throws Exception {
@@ -99,7 +93,6 @@ class ProjectIntegrationTest {
         User outsider = newUser(UserRole.USER);
         String projectId = createProject(owner, "Projeto privado");
 
-        // 404 (e não 403) para não revelar que o projeto existe.
         mockMvc.perform(get("/api/projects/" + projectId).header(HttpHeaders.AUTHORIZATION, bearer(outsider)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Projeto não encontrado."));
@@ -140,8 +133,6 @@ class ProjectIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Campo de ordenação inválido."));
     }
-
-    // ---------- Edição e arquivamento ----------
 
     @Test
     void memberCannotEditProject() throws Exception {
@@ -185,7 +176,6 @@ class ProjectIntegrationTest {
         String projectId = createProject(owner, "Projeto");
         addMember(owner, projectId, member, "MEMBER");
 
-        // Não-membro não pode virar responsável.
         mockMvc.perform(put("/api/projects/" + projectId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(owner))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -194,7 +184,6 @@ class ProjectIntegrationTest {
                                 """.formatted(outsider.getId())))
                 .andExpect(status().isBadRequest());
 
-        // Membro pode virar responsável.
         mockMvc.perform(put("/api/projects/" + projectId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(owner))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -215,12 +204,10 @@ class ProjectIntegrationTest {
         mockMvc.perform(delete("/api/projects/" + projectId).header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(status().isNoContent());
 
-        // Continua existindo, com status ARCHIVED (histórico preservado).
         mockMvc.perform(get("/api/projects/" + projectId).header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ARCHIVED"));
 
-        // Alterações são recusadas.
         mockMvc.perform(put("/api/projects/" + projectId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(owner))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -247,8 +234,6 @@ class ProjectIntegrationTest {
         mockMvc.perform(delete("/api/projects/" + projectId).header(HttpHeaders.AUTHORIZATION, bearer(member)))
                 .andExpect(status().isForbidden());
     }
-
-    // ---------- Membros e papéis ----------
 
     @Test
     void addingSameMemberTwiceIsConflict() throws Exception {
@@ -360,8 +345,6 @@ class ProjectIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(memberA)))
                 .andExpect(status().isForbidden());
     }
-
-    // ---------- Auxiliares ----------
 
     private String createProject(User creator, String name) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/projects")

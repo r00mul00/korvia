@@ -15,14 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Regras de membros de projeto.
- *
- * Invariantes protegidas aqui:
- * 1. Todo projeto tem pelo menos um OWNER.
- * 2. O responsável do projeto (owner) não pode ser removido sem antes ser substituído.
- * 3. Apenas um OWNER concede ou remove o papel OWNER.
- */
 @Service
 public class ProjectMembershipService {
 
@@ -42,7 +34,7 @@ public class ProjectMembershipService {
     @Transactional(readOnly = true)
     public List<MemberResponse> list(CurrentUser actor, UUID projectId) {
         load(projectId);
-        access.effectiveRole(projectId, actor); // 404 se não houver acesso
+        access.effectiveRole(projectId, actor);
         return members.findAllByProjectId(projectId).stream().map(MemberResponse::from).toList();
     }
 
@@ -68,14 +60,10 @@ public class ProjectMembershipService {
         return MemberResponse.from(saved);
     }
 
-    /**
-     * Remove um membro. Um usuário pode sair do próprio projeto (autorremoção),
-     * desde que as invariantes sejam respeitadas.
-     */
     @Transactional
     public void remove(CurrentUser actor, UUID projectId, UUID userId) {
         Project project = load(projectId);
-        ProjectRole actorRole = access.effectiveRole(projectId, actor); // 404 se não houver acesso
+        ProjectRole actorRole = access.effectiveRole(projectId, actor);
         boolean leavingByItself = actor.id().equals(userId);
 
         if (!leavingByItself) {
@@ -86,16 +74,13 @@ public class ProjectMembershipService {
         ProjectMember target = members.findByProjectIdAndUserId(projectId, userId)
                 .orElseThrow(ProjectMemberNotFoundException::new);
 
-        // Só um OWNER pode remover outro OWNER.
         if (target.getRole() == ProjectRole.OWNER && actorRole != ProjectRole.OWNER) {
             throw new AccessDeniedException("Apenas o responsável do projeto pode remover outro responsável.");
         }
-        // Invariante 1: o projeto nunca fica sem responsável.
         if (target.getRole() == ProjectRole.OWNER
                 && members.countByProjectIdAndRole(projectId, ProjectRole.OWNER) <= 1) {
             throw new ConflictException("O projeto precisa ter pelo menos um responsável.");
         }
-        // Invariante 2: o responsável do projeto não sai sem substituto.
         if (project.getOwner().getId().equals(userId)) {
             throw new ConflictException(
                     "Transfira a responsabilidade do projeto para outro membro antes de remover este usuário.");

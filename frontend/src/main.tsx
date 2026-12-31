@@ -7,7 +7,6 @@ import "./index.css";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Erros de autenticação não devem ser repetidos automaticamente: o cliente já tenta renovar a sessão.
       retry: false,
       refetchOnWindowFocus: false,
     },

@@ -19,10 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/**
- * Histórico (somente leitura). Quem não tem acesso ao projeto ou à tarefa recebe 404,
- * como nas demais consultas. A ordenação é fixa: do mais recente para o mais antigo.
- */
 @RestController
 public class AuditController {
 
@@ -59,7 +55,6 @@ public class AuditController {
         return audit.forTask(taskId, pageable);
     }
 
-    /** Ordenação fixa por data: qualquer outro campo recebe 400. */
     private static void validateSort(Sort sort) {
         for (Sort.Order order : sort) {
             if (!"occurredAt".equals(order.getProperty())) {

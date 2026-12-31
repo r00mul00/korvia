@@ -4,10 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/**
- * O título digitado pelo usuário é pesquisado como texto literal.
- * % e _ viram texto comum, e ! (o caractere de escape) também é escapado.
- */
 class TaskSearchEscapeUnitTest {
 
     @Test

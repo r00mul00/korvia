@@ -6,14 +6,12 @@ import type { Task, TaskComment } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { canDeleteComment, canEditComment, formatCommentDate, isValidCommentBody } from "./commentRules";
 
-/** Chave do React Query dos comentários de uma tarefa. */
 export const commentKeys = {
   task: (taskId: string) => ["comments", taskId] as const,
 };
 
 interface TaskCommentsPanelProps {
   task: Task;
-  /** Projeto ou tarefa arquivados: a leitura continua, mas nada pode ser criado, editado ou excluído. */
   readOnly: boolean;
   onClose: () => void;
 }
@@ -22,7 +20,6 @@ function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : "Não foi possível concluir a operação.";
 }
 
-/** Painel modal com os comentários de uma tarefa. */
 export function TaskCommentsPanel({ task, readOnly, onClose }: TaskCommentsPanelProps) {
   const { state } = useAuth();
   const currentUserId = state.status === "authenticated" ? state.user.id : "";
@@ -39,12 +36,10 @@ export function TaskCommentsPanel({ task, readOnly, onClose }: TaskCommentsPanel
     queryFn: () => listComments(task.id),
   });
 
-  // Ao abrir, o foco vai para o título do painel (uma vez, sem roubar o foco depois).
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
 
-  // Esc fecha o painel.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -103,7 +98,6 @@ export function TaskCommentsPanel({ task, readOnly, onClose }: TaskCommentsPanel
     setEditDraft(comment.body);
   }
 
-  // Clique no fundo escuro fecha o painel; cliques dentro do painel não.
   function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
     if (event.target === event.currentTarget) onClose();
   }
@@ -171,7 +165,7 @@ export function TaskCommentsPanel({ task, readOnly, onClose }: TaskCommentsPanel
                     </div>
                   </form>
                 ) : (
-                  // Texto simples: React escapa o conteúdo, sem HTML nem Markdown.
+
                   <p className="comment-body">{comment.body}</p>
                 )}
 

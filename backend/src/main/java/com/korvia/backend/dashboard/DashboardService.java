@@ -19,12 +19,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Regras do dashboard.
- *
- * Período padrão: últimos 30 dias, incluindo hoje. Máximo: 366 dias.
- * Datas são interpretadas no fuso do servidor (mesma regra do alerta de prazo).
- */
 @Service
 public class DashboardService {
 
@@ -48,7 +42,6 @@ public class DashboardService {
         LocalDate start = from == null ? end.minusDays(DEFAULT_PERIOD_DAYS - 1L) : from;
         validatePeriod(start, end);
 
-        // Filtro por projeto exige acesso; sem vínculo, 404, como nas demais consultas.
         if (projectId != null) {
             projects.findById(projectId).orElseThrow(ProjectNotFoundException::new);
             access.effectiveRole(projectId, actor);
@@ -78,7 +71,6 @@ public class DashboardService {
         }
     }
 
-    /** Preenche todas as colunas com zero, na ordem do fluxo. */
     private static Map<TaskStatus, Long> statusMap(java.util.List<DashboardRepository.StatusCount> rows) {
         Map<TaskStatus, Long> result = new EnumMap<>(TaskStatus.class);
         for (TaskStatus status : TaskStatus.values()) {

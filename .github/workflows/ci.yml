@@ -1,6 +1,3 @@
-# Integração contínua do Korvia: testes e build do backend e do frontend a cada push e pull request.
-# Os testes de integração usam PostgreSQL real (decisão D12). Como o projeto não usa Docker (D09),
-# o banco entra aqui como serviço do próprio GitHub Actions.
 name: CI
 
 on:
@@ -18,7 +15,6 @@ jobs:
     services:
       postgres:
         image: postgres:17
-        # Credenciais só para este teste efêmero. Não são usadas em nenhum ambiente real.
         env:
           POSTGRES_DB: korvia_test
           POSTGRES_USER: korvia_user
@@ -32,7 +28,6 @@ jobs:
       KORVIA_DB_USERNAME: korvia_user
       KORVIA_DB_PASSWORD: ci-somente-teste
       KORVIA_TEST_DB_URL: jdbc:postgresql://localhost:5432/korvia_test
-      # Chave só para testes, com mais de 32 caracteres e sem o texto de exemplo (ver KorviaProperties).
       KORVIA_JWT_SECRET: chave-de-teste-do-ci-com-mais-de-trinta-e-dois-caracteres
     defaults:
       run:

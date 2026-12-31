@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Refresh token persistido como hash. O valor original existe só no cliente. */
 @Entity
 @Table(name = "refresh_tokens")
 public class RefreshToken {
@@ -39,7 +38,6 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected RefreshToken() {
     }
 
@@ -58,7 +56,6 @@ public class RefreshToken {
         return revokedAt != null;
     }
 
-    /** Marca como revogado. Visibilidade de pacote: só o próprio módulo de autenticação altera isso. */
     void revokeAt(Instant now) {
         this.revokedAt = now;
     }

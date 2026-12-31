@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Locale;
 
-/** Regras de cadastro, login, renovação e logout. */
 @Service
 public class AuthService {
 
@@ -33,7 +32,6 @@ public class AuthService {
         this.tokenService = tokenService;
     }
 
-    /** Cadastro público: sempre cria conta com papel USER. Promoção a ADMIN é feita por um administrador. */
     @Transactional
     public UserResponse register(RegisterRequest request) {
         String email = normalizeEmail(request.email());
@@ -48,19 +46,12 @@ public class AuthService {
     public IssuedTokens login(LoginRequest request) {
         User user = userRepository.findByEmail(normalizeEmail(request.email()))
                 .orElseThrow(InvalidCredentialsException::new);
-        // Mesma mensagem para senha errada e conta inativa: não revelar detalhes da conta.
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash()) || !user.isActive()) {
             throw new InvalidCredentialsException();
         }
         return issueTokens(user);
     }
 
-    /**
-     * Troca um refresh token válido por um novo par de tokens (rotação).
-     *
-     * noRollbackFor: quando detectamos reuso, revogamos todos os tokens do usuário e depois recusamos a requisição.
-     * Sem essa regra, a exceção faria rollback e a revogação seria desfeita.
-     */
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public IssuedTokens refresh(String rawRefreshToken) {
         Instant now = Instant.now();
@@ -68,7 +59,6 @@ public class AuthService {
                 .orElseThrow(InvalidRefreshTokenException::new);
 
         if (stored.isRevoked()) {
-            // Token já usado ou revogado sendo apresentado de novo: possível roubo. Encerra todas as sessões do usuário.
             refreshTokenRepository.revokeAllActiveForUser(stored.getUser().getId(), now);
             throw new InvalidRefreshTokenException();
         }
@@ -79,14 +69,12 @@ public class AuthService {
         if (!user.isActive()) {
             throw new InvalidRefreshTokenException();
         }
-        // Revogação atômica: se outra requisição já consumiu este token, o retorno é 0 e recusamos.
         if (refreshTokenRepository.revokeIfActive(stored.getId(), now) != 1) {
             throw new InvalidRefreshTokenException();
         }
         return issueTokens(user);
     }
 
-    /** Logout: revoga o refresh token informado. Idempotente: token desconhecido também não gera erro. */
     @Transactional
     public void logout(String rawRefreshToken) {
         refreshTokenRepository.findByTokenHash(TokenService.sha256Hex(rawRefreshToken))
@@ -104,7 +92,6 @@ public class AuthService {
         return new IssuedTokens(accessToken, rawRefreshToken, tokenService.accessTokenLifetimeSeconds());
     }
 
-    /** E-mail sempre em minúsculas, com espaços removidos, antes de qualquer consulta. */
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }

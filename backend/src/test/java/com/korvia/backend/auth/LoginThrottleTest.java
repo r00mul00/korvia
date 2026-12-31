@@ -12,7 +12,6 @@ import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Regras do limite de tentativas de login (D65), com relógio controlado. */
 class LoginThrottleTest {
 
     private static final String IP = "10.0.0.1";

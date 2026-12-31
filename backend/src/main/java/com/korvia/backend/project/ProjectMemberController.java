@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-/** Membros de um projeto. Regras no ProjectMembershipService. */
 @RestController
 @RequestMapping("/api/projects/{projectId}/members")
 public class ProjectMemberController {
@@ -43,7 +42,6 @@ public class ProjectMemberController {
         return membershipService.add(CurrentUser.from(jwt), projectId, request);
     }
 
-    /** Remove um membro. Usado também para sair do projeto (userId = o próprio usuário). */
     @DeleteMapping("/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@AuthenticationPrincipal Jwt jwt,

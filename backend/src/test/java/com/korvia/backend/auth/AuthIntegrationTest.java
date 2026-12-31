@@ -26,10 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/**
- * Testes de integração da Etapa 3, pela camada HTTP completa (filtros de segurança incluídos).
- * O refresh token trafega em cookie HttpOnly (D29), e os testes verificam esse comportamento.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -195,8 +191,6 @@ class AuthIntegrationTest {
         String email = newEmail();
         register(email);
         String accessToken = login(email).accessToken();
-        // Altera a assinatura pelo primeiro caractere. O último caractere de uma assinatura
-        // base64url tem bits de preenchimento: trocá-lo pode não mudar a assinatura decodificada.
         int signatureStart = accessToken.lastIndexOf('.') + 1;
         char first = accessToken.charAt(signatureStart);
         String tampered = accessToken.substring(0, signatureStart)
@@ -216,7 +210,6 @@ class AuthIntegrationTest {
         TokenPair rotated = refresh(first.refreshToken());
         assertThat(rotated.refreshToken()).isNotEqualTo(first.refreshToken());
 
-        // O refresh token antigo já foi consumido.
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie(COOKIE, first.refreshToken())))
                 .andExpect(status().isUnauthorized());
     }
@@ -235,7 +228,6 @@ class AuthIntegrationTest {
         TokenPair session = login(email);
         TokenPair rotated = refresh(session.refreshToken());
 
-        // Reuso do token antigo: possível roubo. Todas as sessões do usuário devem cair.
         mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie(COOKIE, session.refreshToken())))
                 .andExpect(status().isUnauthorized());
 
@@ -298,8 +290,6 @@ class AuthIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    // ----- auxiliares -----
-
     private void register(String email) throws Exception {
         mockMvc.perform(post("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -323,7 +313,6 @@ class AuthIntegrationTest {
         return toTokenPair(result);
     }
 
-    /** Access token vem do corpo; refresh token vem do cabeçalho Set-Cookie. */
     private static TokenPair toTokenPair(MvcResult result) throws Exception {
         String json = result.getResponse().getContentAsString();
         String accessToken = JsonPath.read(json, "$.accessToken");

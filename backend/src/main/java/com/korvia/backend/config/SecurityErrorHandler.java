@@ -10,10 +10,6 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/**
- * 401 e 403 gerados pelo Spring Security acontecem antes de chegar aos controllers.
- * Este componente os envia ao mesmo tratador (GlobalExceptionHandler), para que todo erro da API tenha o mesmo formato.
- */
 @Component
 class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 

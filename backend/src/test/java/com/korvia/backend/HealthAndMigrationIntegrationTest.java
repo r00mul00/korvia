@@ -14,12 +14,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
-/**
- * Teste de integração da Etapa 1: prova que a aplicação sobe, conecta ao PostgreSQL,
- * executa as migrations do Flyway e responde ao health check.
- *
- * Requer o banco korvia_test criado e o DB_PASSWORD definido (ver ACOMPANHAMENTO.md).
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class HealthAndMigrationIntegrationTest {

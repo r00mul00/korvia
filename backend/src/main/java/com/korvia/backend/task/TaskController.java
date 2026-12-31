@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/** Tarefas. Regras no TaskService; acesso ao projeto no ProjectAccess. */
 @RestController
 public class TaskController {
 
@@ -46,10 +45,6 @@ public class TaskController {
         return taskService.create(CurrentUser.from(jwt), projectId, request);
     }
 
-    /**
-     * Listagem do projeto com filtros, pesquisa por título, paginação e ordenação.
-     * Exemplos: ?status=TODO&priority=HIGH&assigneeId=...&title=relatorio&sort=dueDate,asc
-     */
     @GetMapping("/api/projects/{projectId}/tasks")
     public Page<TaskResponse> search(@AuthenticationPrincipal Jwt jwt,
                                      @PathVariable UUID projectId,
@@ -76,7 +71,6 @@ public class TaskController {
         return taskService.update(CurrentUser.from(jwt), taskId, request);
     }
 
-    /** Movimentação no Kanban. Transições inválidas respondem 409. */
     @PatchMapping("/api/tasks/{taskId}/status")
     public TaskResponse changeStatus(@AuthenticationPrincipal Jwt jwt,
                                      @PathVariable UUID taskId,
@@ -91,7 +85,6 @@ public class TaskController {
         return taskService.assign(CurrentUser.from(jwt), taskId, request.assigneeId());
     }
 
-    /** "Excluir" arquiva a tarefa. O registro e o histórico são preservados. */
     @DeleteMapping("/api/tasks/{taskId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void archive(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID taskId) {

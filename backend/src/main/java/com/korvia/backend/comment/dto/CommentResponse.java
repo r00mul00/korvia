@@ -5,10 +5,6 @@ import com.korvia.backend.comment.TaskComment;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Visão pública do comentário. Só o nome do autor é exposto, nunca o e-mail.
- * edited indica se o texto foi alterado depois de publicado.
- */
 public record CommentResponse(
         UUID id,
         UUID taskId,
@@ -19,7 +15,6 @@ public record CommentResponse(
         Instant createdAt,
         Instant editedAt) {
 
-    /** Deve ser chamado dentro da transação (acessa relações lazy). */
     public static CommentResponse from(TaskComment comment) {
         return new CommentResponse(
                 comment.getId(),

@@ -22,7 +22,6 @@ export function TaskCard({ task, onMove, onOpenComments, onDragStart, onDragEnd,
   const targets = allowedTargets(task.status);
 
   function handleDragStart(event: DragEvent<HTMLElement>) {
-    // O Firefox só inicia o arrastar se houver algum dado no dataTransfer.
     event.dataTransfer.setData("text/plain", task.id);
     event.dataTransfer.effectAllowed = "move";
     onDragStart();
@@ -47,8 +46,6 @@ export function TaskCard({ task, onMove, onOpenComments, onDragStart, onDragEnd,
         )}
       </div>
       {task.assigneeName && <p className="task-assignee">{task.assigneeName}</p>}
-
-      {/* Alternativa ao arrastar: o mesmo movimento pelo teclado e por leitores de tela. */}
       <label className="task-move">
         <span className="sr-only">Mover "{task.title}" para</span>
         <select

@@ -1,6 +1,5 @@
 package com.korvia.backend.audit;
 
-/** Ações registradas. Cada valor precisa estar também no CHECK da migration V8. */
 public enum AuditAction {
     PROJECT_CREATED,
     PROJECT_UPDATED,

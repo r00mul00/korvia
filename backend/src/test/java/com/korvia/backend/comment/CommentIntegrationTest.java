@@ -26,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Testes de integração da Etapa 7: comentários em tarefas, autoria, permissões e estados. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -125,15 +124,12 @@ class CommentIntegrationTest {
         String memberComment = createComment(member, taskId, "Do membro");
         String ownerComment = createComment(owner, taskId, "Do dono");
 
-        // Outro membro não exclui comentário alheio.
         mockMvc.perform(delete("/api/comments/" + memberComment).header(HttpHeaders.AUTHORIZATION, bearer(other)))
                 .andExpect(status().isForbidden());
 
-        // Gerente exclui comentário alheio.
         mockMvc.perform(delete("/api/comments/" + memberComment).header(HttpHeaders.AUTHORIZATION, bearer(manager)))
                 .andExpect(status().isNoContent());
 
-        // Autor exclui o próprio comentário.
         mockMvc.perform(delete("/api/comments/" + ownerComment).header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(status().isNoContent());
     }
@@ -156,8 +152,6 @@ class CommentIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Comentário não encontrado."));
     }
-
-    // ---------- Auxiliares ----------
 
     private String createProject(User owner, String name) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/projects")

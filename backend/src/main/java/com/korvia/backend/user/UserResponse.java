@@ -3,10 +3,6 @@ package com.korvia.backend.user;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Representação pública do usuário.
- * Não inclui o hash da senha: a API nunca expõe a entidade diretamente.
- */
 public record UserResponse(
         UUID id,
         String email,

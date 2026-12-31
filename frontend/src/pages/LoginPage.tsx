@@ -23,7 +23,6 @@ export function LoginPage() {
       await signIn(email, password);
       navigate(from, { replace: true });
     } catch (err) {
-      // 401 do login: o backend responde a mesma mensagem para e-mail inexistente e senha errada.
       setError(err instanceof ApiError ? err.message : "Não foi possível entrar. Tente novamente.");
     } finally {
       setSubmitting(false);

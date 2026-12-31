@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Visão pública do projeto. Usa version para o cliente enviar de volta na próxima edição, se quiser. */
 public record ProjectResponse(
         UUID id,
         String name,
@@ -21,7 +20,6 @@ public record ProjectResponse(
         Instant updatedAt,
         long version) {
 
-    /** Deve ser chamado dentro da transação do Service, porque acessa o responsável (carregamento lazy). */
     public static ProjectResponse from(Project project) {
         return new ProjectResponse(
                 project.getId(),

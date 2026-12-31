@@ -4,16 +4,11 @@ import { listNotifications, markNotificationRead, unreadNotificationCount } from
 import { formatCommentDate } from "../comments/commentRules";
 import { describeNotification, formatUnreadBadge } from "./notificationRules";
 
-/** Chaves do React Query das notificações. */
 export const notificationKeys = {
   unread: ["notifications", "unread"] as const,
   list: ["notifications", "list"] as const,
 };
 
-/**
- * Botão com contador de não lidas e painel com as últimas notificações.
- * O contador é atualizado a cada minuto; ao abrir o painel, a lista é recarregada.
- */
 export function NotificationsMenu() {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -41,7 +36,6 @@ export function NotificationsMenu() {
       ]),
   });
 
-  // Esc fecha; clique fora também fecha.
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {

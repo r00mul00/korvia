@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/** Comentários de tarefas. Regras no CommentService; acesso à tarefa no TaskService. */
 @RestController
 public class CommentController {
 
@@ -32,7 +31,6 @@ public class CommentController {
         this.commentService = commentService;
     }
 
-    /** Comentários da tarefa, do mais antigo para o mais novo, paginados. */
     @GetMapping("/api/tasks/{taskId}/comments")
     public Page<CommentResponse> list(@AuthenticationPrincipal Jwt jwt,
                                       @PathVariable UUID taskId,

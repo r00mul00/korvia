@@ -8,10 +8,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Visão pública da tarefa.
- * overdue é calculado na hora da resposta: não concluída e com prazo anterior a hoje.
- */
 public record TaskResponse(
         UUID id,
         UUID projectId,
@@ -30,7 +26,6 @@ public record TaskResponse(
         Instant updatedAt,
         long version) {
 
-    /** Deve ser chamado dentro da transação do Service (acessa relações lazy). */
     public static TaskResponse from(Task task, LocalDate today) {
         return new TaskResponse(
                 task.getId(),

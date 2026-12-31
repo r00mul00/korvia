@@ -16,10 +16,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Comentário de uma tarefa. Texto simples: a interface exibe sem interpretar HTML ou Markdown.
- * editedAt é preenchido na primeira edição; quem exibe usa isso para marcar "editado".
- */
 @Entity
 @Table(name = "task_comments")
 public class TaskComment {
@@ -48,7 +44,6 @@ public class TaskComment {
     @Column(name = "edited_at")
     private Instant editedAt;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected TaskComment() {
     }
 
@@ -58,7 +53,6 @@ public class TaskComment {
         this.body = body.trim();
     }
 
-    /** Troca o texto e registra o momento da edição. */
     public void edit(String newBody) {
         this.body = newBody.trim();
         this.editedAt = Instant.now();

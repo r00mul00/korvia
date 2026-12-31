@@ -33,10 +33,6 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Traduz exceções em respostas HTTP consistentes (ApiError).
- * Mensagens são em português, como exige o documento. Detalhes técnicos não vão para o cliente.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -65,7 +61,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, null);
     }
 
-    /** Login bloqueado por excesso de tentativas falhas (D65). */
     @ExceptionHandler(TooManyLoginAttemptsException.class)
     public ResponseEntity<ApiError> handleTooManyAttempts(TooManyLoginAttemptsException ex,
                                                           HttpServletRequest request) {
@@ -74,13 +69,11 @@ public class GlobalExceptionHandler {
                 .body(build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, null).getBody());
     }
 
-    /** Requisição sem token válido em rota protegida. */
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
         return build(HttpStatus.UNAUTHORIZED, "Autenticação necessária. Faça login.", request, null);
     }
 
-    /** Usuário autenticado sem permissão para o recurso. */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleForbidden(AccessDeniedException ex, HttpServletRequest request) {
         return build(HttpStatus.FORBIDDEN, "Você não tem permissão para esta ação.", request, null);
@@ -107,10 +100,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }
 
-    /**
-     * Dois usuários editaram o mesmo projeto ao mesmo tempo. O @Version fez a segunda gravação ser recusada.
-     * O cliente deve recarregar e tentar de novo.
-     */
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<ApiError> handleOptimisticLock(ObjectOptimisticLockingFailureException ex,
                                                          HttpServletRequest request) {
@@ -119,14 +108,12 @@ public class GlobalExceptionHandler {
                 request, null);
     }
 
-    /** Corpo JSON malformado ou ausente. Erro do cliente. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex,
                                                          HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido ou ausente.", request, null);
     }
 
-    /** Parâmetro com valor de tipo errado, ex.: ?status=FOO. Erro do cliente. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
                                                        HttpServletRequest request) {
@@ -134,20 +121,13 @@ public class GlobalExceptionHandler {
                 request, null);
     }
 
-    /** Ordenação por campo que não existe, ex.: ?sort=senha. Erro do cliente, não do servidor. */
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity<ApiError> handleInvalidSort(PropertyReferenceException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Campo de ordenação inválido.", request, null);
     }
 
-    /**
-     * Rede de segurança: qualquer falha não prevista vira 500 com mensagem genérica.
-     * O detalhe técnico vai só para o log do servidor, nunca para o cliente.
-     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
-        // Erros que o próprio Spring já classifica (rota inexistente, método não permitido, mídia inválida)
-        // mantêm o status original. Sem isso, viram 500 indevidamente.
         if (ex instanceof ErrorResponse response) {
             HttpStatus status = HttpStatus.resolve(response.getStatusCode().value());
             if (status != null && status.is4xxClientError()) {

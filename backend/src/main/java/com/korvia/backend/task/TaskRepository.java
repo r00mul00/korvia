@@ -14,10 +14,6 @@ import java.util.UUID;
 
 public interface TaskRepository extends JpaRepository<Task, UUID> {
 
-    /**
-     * Tarefas abertas, não arquivadas, em projeto ativo, com responsável ativo e prazo entre as duas datas.
-     * Usado pelo alerta de prazo próximo.
-     */
     @Query("""
             select t from Task t
             join fetch t.assignee a
@@ -37,12 +33,6 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     List<Task> findAllByProjectId(UUID projectId);
 
-    /**
-     * Listagem de tarefas de um projeto com filtros opcionais.
-     * Status, prioridade e responsável nulos desligam o filtro correspondente.
-     * titlePattern nunca é nulo: sem filtro de título, o service envia "%" (casa tudo).
-     * Com filtro, o service envia o texto já escapado (% e _ viram literais) entre "%".
-     */
     @Query(value = """
             select t from Task t
             where t.project.id = :projectId

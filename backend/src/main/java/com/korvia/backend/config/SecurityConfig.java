@@ -33,15 +33,6 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/**
- * Política de segurança do Korvia.
- *
- * - API stateless: sem sessão no servidor; a identidade vem do JWT em cada requisição.
- * - CSRF desligado: o CSRF ataca autenticação por cookie. Aqui o token é enviado manualmente no cabeçalho.
- * - Rotas públicas: apenas /api/auth/** e o health check do Actuator.
- * - Papel ADMIN exigido para listar todos os usuários; demais rotas exigem apenas login.
- * - CORS restrito às origens listadas em KORVIA_CORS_ALLOWED_ORIGINS.
- */
 @Configuration
 @EnableWebSecurity
 @EnableConfigurationProperties(KorviaProperties.class)
@@ -58,7 +49,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
-                        // Documentação da API: só descreve as rotas, não expõe dados.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                         .anyRequest().authenticated())
@@ -72,7 +62,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Converte a claim "role" do JWT em autoridade ROLE_<papel>, usada pelo hasRole(). */
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
@@ -99,7 +88,6 @@ public class SecurityConfig {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey(properties))
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
-        // Além da assinatura, confere expiração e o emissor do token.
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(TokenService.ISSUER)));
         return decoder;
@@ -111,8 +99,6 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(properties.cors().allowedOrigins());
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        // Credenciais liberadas para o navegador enviar o cookie do refresh token (D30).
-        // Seguro porque as origens são explícitas: nunca usar "*" junto com credenciais.
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);

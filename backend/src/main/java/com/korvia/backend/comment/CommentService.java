@@ -18,15 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/**
- * Regras de comentários.
- *
- * - Ler e comentar: qualquer um que tenha acesso à tarefa (membro ou ADMIN).
- * - Editar: somente o autor, e só enquanto a tarefa e o projeto estiverem ativos.
- * - Excluir: o autor, ou um gerente/responsável do projeto. Também exige tarefa e projeto ativos.
- *
- * O acesso à tarefa vem do TaskService, para a regra de 404 ficar em um só lugar.
- */
 @Service
 public class CommentService {
 
@@ -71,7 +62,7 @@ public class CommentService {
         TaskService.requireEditable(comment.getTask());
 
         comment.edit(body);
-        comments.flush(); // grava já, para updatedAt entrar na resposta
+        comments.flush();
         return CommentResponse.from(comment);
     }
 
@@ -89,7 +80,6 @@ public class CommentService {
         comments.delete(comment);
     }
 
-    /** Comentário inexistente ou de tarefa sem acesso do usuário: 404 nos dois casos. */
     private TaskComment loadAccessible(UUID commentId, CurrentUser actor) {
         TaskComment comment = comments.findById(commentId).orElseThrow(CommentNotFoundException::new);
         tasks.findAccessible(actor, comment.getTask().getId());

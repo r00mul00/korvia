@@ -9,16 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Limite de tentativas de login falhas (decisão D65).
- *
- * Conta falhas em duas chaves, dentro de uma janela fixa:
- * - por conta (e-mail): protege uma conta específica contra tentativas de senha;
- * - por cliente (endereço de origem): protege contra varredura de muitas contas a partir de um mesmo ponto.
- *
- * O contador fica em memória: some ao reiniciar a aplicação e não é compartilhado entre várias instâncias.
- * Para múltiplas instâncias, o contador precisaria ir para o banco ou para um cache compartilhado.
- */
 @Component
 public class LoginThrottle {
 
@@ -26,7 +16,6 @@ public class LoginThrottle {
     static final int MAX_FAILURES_PER_CLIENT = 30;
     static final Duration WINDOW = Duration.ofMinutes(15);
 
-    /** Acima deste número de chaves, as janelas já expiradas são descartadas, para limitar o uso de memória. */
     private static final int PRUNE_THRESHOLD = 10_000;
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
@@ -40,7 +29,6 @@ public class LoginThrottle {
         this.clock = clock;
     }
 
-    /** Lança TooManyLoginAttemptsException se a conta ou o cliente já atingiu o limite na janela atual. */
     public void ensureNotBlocked(String clientAddress, String email) {
         Instant now = clock.instant();
         Duration retryAfter = retryAfter(accountKey(email), MAX_FAILURES_PER_ACCOUNT, now);
@@ -53,7 +41,6 @@ public class LoginThrottle {
         }
     }
 
-    /** Registra uma falha de login para a conta e para o cliente. */
     public void recordFailure(String clientAddress, String email) {
         Instant now = clock.instant();
         increment(accountKey(email), now);
@@ -63,7 +50,6 @@ public class LoginThrottle {
         }
     }
 
-    /** Login bem-sucedido zera o contador da conta. O contador do cliente segue a janela normal. */
     public void recordSuccess(String email) {
         windows.remove(accountKey(email));
     }
@@ -77,7 +63,6 @@ public class LoginThrottle {
         });
     }
 
-    /** Tempo até a janela reabrir, ou zero se a chave não está bloqueada. */
     private Duration retryAfter(String key, int maxFailures, Instant now) {
         Window window = windows.get(key);
         if (window == null || window.isExpiredAt(now) || window.failures() < maxFailures) {

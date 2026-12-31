@@ -25,10 +25,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Regras de projetos: criação, consulta, edição e arquivamento.
- * Toda operação verifica acesso antes de qualquer alteração (ver ProjectAccess).
- */
 @Service
 public class ProjectService {
 
@@ -47,7 +43,6 @@ public class ProjectService {
         this.audit = audit;
     }
 
-    /** Quem cria o projeto vira o responsável e recebe o papel OWNER, tudo na mesma transação. */
     @Transactional
     public ProjectResponse create(CurrentUser actor, CreateProjectRequest request) {
         validateDates(request.startDate(), request.dueDate());
@@ -60,7 +55,6 @@ public class ProjectService {
         return ProjectResponse.from(project);
     }
 
-    /** ADMIN vê todos os projetos; os demais, só os que participam. */
     @Transactional(readOnly = true)
     public Page<ProjectResponse> list(CurrentUser actor, ProjectStatus status, Pageable pageable) {
         validateSort(pageable.getSort());
@@ -73,11 +67,10 @@ public class ProjectService {
     @Transactional(readOnly = true)
     public ProjectResponse get(CurrentUser actor, UUID projectId) {
         Project project = load(projectId);
-        access.effectiveRole(projectId, actor); // lança 404 se não houver acesso
+        access.effectiveRole(projectId, actor);
         return ProjectResponse.from(project);
     }
 
-    /** Edição completa. Exige OWNER ou MANAGER, e o projeto não pode estar arquivado. */
     @Transactional
     public ProjectResponse update(CurrentUser actor, UUID projectId, UpdateProjectRequest request) {
         Project project = load(projectId);
@@ -85,7 +78,6 @@ public class ProjectService {
         requireNotArchived(project);
         validateDates(request.startDate(), request.dueDate());
 
-        // Guarda os valores anteriores para registrar só o que de fato mudou.
         String oldName = project.getName();
         String oldDescription = project.getDescription();
         LocalDate oldStart = project.getStartDate();
@@ -96,18 +88,15 @@ public class ProjectService {
 
         if (request.ownerId() != null && !request.ownerId().equals(project.getOwner().getId())) {
             User newOwner = users.findById(request.ownerId()).orElseThrow(UserNotFoundException::new);
-            // O responsável precisa fazer parte do projeto, para poder ser atribuído a tarefas depois.
             if (!members.existsByProjectIdAndUserId(projectId, newOwner.getId())) {
                 throw new ValidationRuleException("O novo responsável precisa ser membro do projeto.");
             }
             project.changeOwner(newOwner);
         }
-        // Grava agora: @Version e updatedAt só são atualizados no flush. Sem isso, a resposta teria dados antigos.
         projects.flush();
 
         List<String> changed = new ArrayList<>();
         if (!Objects.equals(oldName, project.getName())) changed.add("nome");
-        // A descrição é campo livre: o histórico registra que mudou, sem copiar o texto.
         if (!Objects.equals(oldDescription, project.getDescription())) changed.add("descrição");
         if (!Objects.equals(oldStart, project.getStartDate())) changed.add("início");
         if (!Objects.equals(oldDue, project.getDueDate())) changed.add("prazo");
@@ -119,10 +108,6 @@ public class ProjectService {
         return ProjectResponse.from(project);
     }
 
-    /**
-     * "Excluir" arquiva. O registro e o histórico são preservados (status ARCHIVED).
-     * Operação idempotente: arquivar um projeto já arquivado não faz nada.
-     */
     @Transactional
     public void archive(CurrentUser actor, UUID projectId) {
         Project project = load(projectId);
@@ -134,10 +119,6 @@ public class ProjectService {
         }
     }
 
-    /**
-     * Lista branca de campos ordenáveis. Além de evitar erro de consulta, impede ordenar por
-     * campos internos (como a versão ou o hash de senha do usuário, quando existirem nas consultas).
-     */
     private static final Set<String> SORTABLE_FIELDS = Set.of(
             "name", "status", "startDate", "dueDate", "createdAt", "updatedAt");
 
@@ -159,7 +140,6 @@ public class ProjectService {
         }
     }
 
-    /** Prazo final, quando informado, não pode ser anterior à data de início. */
     static void validateDates(LocalDate startDate, LocalDate dueDate) {
         if (startDate != null && dueDate != null && dueDate.isBefore(startDate)) {
             throw new ValidationRuleException("O prazo final não pode ser anterior à data de início.");

@@ -29,7 +29,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Testes de integração da Etapa 8: geração, leitura, marcação e duplicidade de notificações. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -75,12 +74,10 @@ class NotificationIntegrationTest {
         String projectId = createProject(owner, "Projeto");
         addMember(owner, projectId, member, "MEMBER");
 
-        // Quem se atribui não recebe aviso de si mesmo (tarefa própria, em separado).
         String selfTaskId = createTask(member, projectId, "Minha", null);
         assign(member, selfTaskId, member).andExpect(status().isOk());
         assertThat(unreadCount(member)).isZero();
 
-        // Atribuição real gera um aviso; reenviar o mesmo responsável não gera outro.
         String taskId = createTask(owner, projectId, "Tarefa", null);
         assign(owner, taskId, member).andExpect(status().isOk());
         assign(owner, taskId, member).andExpect(status().isOk());
@@ -98,9 +95,7 @@ class NotificationIntegrationTest {
 
         addComment(member, taskId, "Estou nisso").andExpect(status().isCreated());
 
-        // Responsável (member): 1, que é a atribuição. O próprio comentário não gera aviso para o autor.
         assertThat(unreadCount(member)).isEqualTo(1);
-        // Criador (owner): 1, que é o comentário (ele não recebeu aviso de atribuição porque atribuiu).
         assertThat(unreadCount(owner)).isEqualTo(1);
         mockMvc.perform(get("/api/notifications").header(HttpHeaders.AUTHORIZATION, bearer(owner)))
                 .andExpect(jsonPath("$.content[0].type").value("COMMENT_ADDED"))
@@ -167,8 +162,6 @@ class NotificationIntegrationTest {
         assertThat(countDueSoon(member, farTaskId)).isZero();
     }
 
-    // ---------- Auxiliares ----------
-
     private long countDueSoon(User user, String taskId) throws Exception {
         MvcResult result = mockMvc.perform(get("/api/notifications").header(HttpHeaders.AUTHORIZATION, bearer(user)))
                 .andExpect(status().isOk())
@@ -215,7 +208,6 @@ class NotificationIntegrationTest {
                 .andExpect(status().isCreated());
     }
 
-    /** Cria tarefa; assigneeId pode ser null. dueDate pode ser null. */
     private String createTask(User actor, String projectId, String title, String assigneeId) throws Exception {
         return createTask(actor, projectId, title, assigneeId, null);
     }

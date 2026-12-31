@@ -17,10 +17,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Notificação interna de um usuário. Criada pelo NotificationService, nunca pela API.
- * actor é quem causou o evento (pode ser nulo, como no alerta de prazo).
- */
 @Entity
 @Table(name = "notifications")
 public class Notification {
@@ -54,7 +50,6 @@ public class Notification {
     @Column(name = "read_at")
     private Instant readAt;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected Notification() {
     }
 
@@ -66,7 +61,6 @@ public class Notification {
         this.dedupeKey = dedupeKey;
     }
 
-    /** Marca como lida. Chamar de novo não altera a data original. */
     public void markRead(Instant now) {
         if (this.readAt == null) {
             this.readAt = now;

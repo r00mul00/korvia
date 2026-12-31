@@ -17,10 +17,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Registro de auditoria. Só é criado pelo AuditService e nunca é alterado:
- * não há setters, e o banco recusa UPDATE e DELETE (trigger da V8).
- */
 @Entity
 @Table(name = "audit_events")
 public class AuditEvent {
@@ -29,7 +25,6 @@ public class AuditEvent {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    /** Ordem de inserção, gerada pelo banco. Só leitura: usada para desempatar o histórico. */
     @Column(name = "seq", insertable = false, updatable = false)
     private Long seq;
 
@@ -58,7 +53,6 @@ public class AuditEvent {
     @Column(name = "summary", nullable = false, length = 500)
     private String summary;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected AuditEvent() {
     }
 

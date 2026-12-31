@@ -12,13 +12,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Consultas agregadas do dashboard. Todas usam o mesmo escopo:
- * - projetos ativos apenas (projetos arquivados ficam fora de todos os indicadores);
- * - tarefas não arquivadas;
- * - ADMIN vê tudo; os demais, só projetos em que são membros;
- * - :projectId opcional, para filtrar por um projeto.
- */
 public interface DashboardRepository extends Repository<Task, UUID> {
 
     @Query("""
@@ -41,7 +34,6 @@ public interface DashboardRepository extends Repository<Task, UUID> {
     List<StatusCount> countByStatus(@Param("admin") boolean admin, @Param("userId") UUID userId,
                                     @Param("projectId") UUID projectId);
 
-    /** Em aberto (não concluída) e com prazo anterior a hoje. */
     @Query("""
             select count(t) from Task t
             where t.archivedAt is null
@@ -54,7 +46,6 @@ public interface DashboardRepository extends Repository<Task, UUID> {
     long countOverdue(@Param("admin") boolean admin, @Param("userId") UUID userId,
                       @Param("projectId") UUID projectId, @Param("today") LocalDate today);
 
-    /** Concluídas com data de conclusão dentro do intervalo [from, to). */
     @Query("""
             select count(t) from Task t
             where t.archivedAt is null
@@ -68,7 +59,6 @@ public interface DashboardRepository extends Repository<Task, UUID> {
                                @Param("projectId") UUID projectId,
                                @Param("from") Instant from, @Param("to") Instant to);
 
-    /** Tarefas em aberto, por prioridade. */
     @Query("""
             select t.priority as priority, count(t) as total from Task t
             where t.archivedAt is null
@@ -81,14 +71,12 @@ public interface DashboardRepository extends Repository<Task, UUID> {
     List<PriorityCount> countOpenByPriority(@Param("admin") boolean admin, @Param("userId") UUID userId,
                                             @Param("projectId") UUID projectId);
 
-    /** Projeção: total por status. */
     interface StatusCount {
         TaskStatus getStatus();
 
         long getTotal();
     }
 
-    /** Projeção: total por prioridade. */
     interface PriorityCount {
         TaskPriority getPriority();
 

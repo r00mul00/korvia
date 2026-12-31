@@ -6,7 +6,6 @@ import { taskKeys } from "./queryKeys";
 
 type Snapshot = Array<[TaskStatus, Page<Task> | undefined]>;
 
-/** Remove a tarefa da coluna de origem e a coloca no topo da coluna de destino, só na tela. */
 function applyOptimisticMove(queryClient: QueryClient, projectId: string, taskId: string, to: TaskStatus): Snapshot {
   const snapshot: Snapshot = COLUMNS.map((column) => [
     column.status,
@@ -39,12 +38,6 @@ function applyOptimisticMove(queryClient: QueryClient, projectId: string, taskId
   return snapshot;
 }
 
-/**
- * Move uma tarefa entre colunas.
- * A tela muda na hora (otimista). Se o backend recusar, a tela volta ao estado anterior
- * e o erro (mensagem do servidor) fica disponível em mutation.error.
- * Ao final, as colunas são recarregadas para refletir o estado real do servidor.
- */
 export function useMoveTask(projectId: string) {
   const queryClient = useQueryClient();
 

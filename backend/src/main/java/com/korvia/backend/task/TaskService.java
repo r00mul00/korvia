@@ -33,16 +33,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Regras de tarefas: criação, consulta, edição, status, responsável e arquivamento.
- *
- * Todo método passa primeiro pelo controle de acesso ao projeto (ProjectAccess),
- * e depois pelas regras de estado (projeto ou tarefa arquivados, transições, membros).
- */
 @Service
 public class TaskService {
 
-    /** Lista branca de ordenação. Prioridade e status não entram: a ordem alfabética não reflete o fluxo. */
     private static final Set<String> SORTABLE_FIELDS = Set.of("title", "dueDate", "createdAt", "updatedAt");
 
     private final ProjectRepository projects;
@@ -65,7 +58,6 @@ public class TaskService {
         this.audit = audit;
     }
 
-    /** Qualquer membro pode criar tarefas. O projeto precisa estar ativo. */
     @Transactional
     public TaskResponse create(CurrentUser actor, UUID projectId, CreateTaskRequest request) {
         Project project = projects.findById(projectId).orElseThrow(ProjectNotFoundException::new);
@@ -85,10 +77,6 @@ public class TaskService {
         return TaskResponse.from(task, today());
     }
 
-    /**
-     * Listagem paginada e filtrada. Tarefas arquivadas ficam de fora, a menos que includeArchived seja true.
-     * O título é pesquisado como texto literal: % e _ digitados pelo usuário não viram curinga.
-     */
     @Transactional(readOnly = true)
     public Page<TaskResponse> search(CurrentUser actor, UUID projectId, TaskFilter filter, Pageable pageable) {
         validateSort(pageable.getSort());
@@ -110,7 +98,6 @@ public class TaskService {
         return TaskResponse.from(task, today());
     }
 
-    /** Edita título, descrição, prioridade e prazo. Não altera status nem responsável. */
     @Transactional
     public TaskResponse update(CurrentUser actor, UUID taskId, UpdateTaskRequest request) {
         Task task = loadAccessible(taskId, actor);
@@ -122,11 +109,10 @@ public class TaskService {
         LocalDate oldDue = task.getDueDate();
 
         task.updateDetails(request.title(), request.description(), request.priority(), request.dueDate());
-        tasks.flush(); // grava já, para @Version e updatedAt entrarem na resposta
+        tasks.flush();
 
         List<String> changed = new ArrayList<>();
         if (!Objects.equals(oldTitle, task.getTitle())) changed.add("título");
-        // A descrição é campo livre: o histórico registra que mudou, sem copiar o texto.
         if (!Objects.equals(oldDescription, task.getDescription())) changed.add("descrição");
         if (oldPriority != task.getPriority()) changed.add("prioridade");
         if (!Objects.equals(oldDue, task.getDueDate())) changed.add("prazo");
@@ -137,7 +123,6 @@ public class TaskService {
         return TaskResponse.from(task, today());
     }
 
-    /** Move a tarefa no Kanban. A transição é validada pela entidade (TaskStatus). */
     @Transactional
     public TaskResponse changeStatus(CurrentUser actor, UUID taskId, TaskStatus status) {
         Task task = loadAccessible(taskId, actor);
@@ -152,7 +137,6 @@ public class TaskService {
         return TaskResponse.from(task, today());
     }
 
-    /** Define ou remove o responsável. Quem recebe a tarefa precisa ser membro do projeto. */
     @Transactional
     public TaskResponse assign(CurrentUser actor, UUID taskId, UUID assigneeId) {
         Task task = loadAccessible(taskId, actor);
@@ -164,7 +148,6 @@ public class TaskService {
             task.assignTo(resolveAssignee(task.getProject().getId(), assigneeId));
         }
         tasks.flush();
-        // Avisa só quando o responsável realmente mudou (reenviar o mesmo valor não gera aviso).
         if (!Objects.equals(previousAssigneeId, assigneeId)) {
             audit.record(actor.id(), task.getProject(), AuditEntityType.TASK, taskId,
                     AuditAction.TASK_ASSIGNEE_CHANGED, "Responsável alterado.");
@@ -173,10 +156,6 @@ public class TaskService {
         return TaskResponse.from(task, today());
     }
 
-    /**
-     * Arquiva a tarefa. Permitido ao criador da tarefa e aos responsáveis/gerentes do projeto.
-     * Idempotente: arquivar de novo não faz nada.
-     */
     @Transactional
     public void archive(CurrentUser actor, UUID taskId) {
         Task task = loadAccessible(taskId, actor);
@@ -193,20 +172,13 @@ public class TaskService {
         }
     }
 
-    /**
-     * Tarefa acessível ao usuário, para outros módulos (ex.: comentários) reaproveitarem a mesma regra.
-     * Sem vínculo com o projeto, lança 404.
-     */
     @Transactional(readOnly = true)
     public Task findAccessible(CurrentUser actor, UUID taskId) {
         return loadAccessible(taskId, actor);
     }
 
-    // ---------- regras internas ----------
-
     private Task loadAccessible(UUID taskId, CurrentUser actor) {
         Task task = tasks.findById(taskId).orElseThrow(TaskNotFoundException::new);
-        // Sem vínculo com o projeto, a tarefa "não existe" para o usuário.
         try {
             access.effectiveRole(task.getProject().getId(), actor);
         } catch (ProjectNotFoundException e) {
@@ -226,7 +198,6 @@ public class TaskService {
         return assignee;
     }
 
-    /** Tarefa e projeto precisam estar ativos para qualquer alteração. */
     public static void requireEditable(Task task) {
         if (task.isArchived()) {
             throw new ConflictException("Tarefa arquivada não pode ser alterada.");
@@ -248,12 +219,10 @@ public class TaskService {
         }
     }
 
-    /** Escapa os caracteres especiais do LIKE, usando '!' como caractere de escape. */
     static String escapeLike(String text) {
         return text.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 
-    /** Data de referência para o cálculo de "atrasada". */
     private static LocalDate today() {
         return LocalDate.now();
     }

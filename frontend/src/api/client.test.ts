@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, ApiError } from "./client";
 import { getAccessToken, setAccessToken } from "./tokenStore";
 
-/** Resposta JSON simulada, no formato de uma chamada fetch. */
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
     status,
@@ -37,9 +36,9 @@ describe("cliente de API", () => {
   it("em 401, renova a sessão uma vez e repete a chamada com o novo token", async () => {
     setAccessToken("token-expirado");
     fetchMock
-      .mockResolvedValueOnce(jsonResponse(401, { message: "expirado" })) // chamada original
-      .mockResolvedValueOnce(jsonResponse(200, { accessToken: "token-novo", tokenType: "Bearer", expiresInSeconds: 900 })) // refresh
-      .mockResolvedValueOnce(jsonResponse(200, { id: "1" })); // repetição
+      .mockResolvedValueOnce(jsonResponse(401, { message: "expirado" }))
+      .mockResolvedValueOnce(jsonResponse(200, { accessToken: "token-novo", tokenType: "Bearer", expiresInSeconds: 900 }))
+      .mockResolvedValueOnce(jsonResponse(200, { id: "1" }));
 
     const result = await apiRequest<{ id: string }>("/users/me");
 

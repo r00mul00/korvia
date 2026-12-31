@@ -20,10 +20,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Projeto. O responsável (owner) é um User referenciado diretamente.
- * Os membros ficam em ProjectMember, e não como coleção aqui, para não carregar listas grandes sem necessidade.
- */
 @Entity
 @Table(name = "projects")
 public class Project {
@@ -48,7 +44,6 @@ public class Project {
     @Column(name = "due_date")
     private LocalDate dueDate;
 
-    /** Lazy: o responsável só é carregado quando for usado. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -59,12 +54,10 @@ public class Project {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    /** Controle otimista: duas edições simultâneas não se sobrescrevem em silêncio. */
     @Version
     @Column(name = "version", nullable = false)
     private long version;
 
-    /** Exigido pelo JPA. Não usar no código da aplicação. */
     protected Project() {
     }
 
@@ -85,7 +78,6 @@ public class Project {
         return status == ProjectStatus.ARCHIVED;
     }
 
-    /** Altera os dados editáveis. Validação de período é feita antes, no Service, com mensagem para o usuário. */
     public void updateDetails(String name, String description, LocalDate startDate, LocalDate dueDate) {
         this.name = name.trim();
         this.description = description;
@@ -93,7 +85,6 @@ public class Project {
         this.dueDate = dueDate;
     }
 
-    /** Troca o responsável. O Service confirma antes que o novo responsável é membro do projeto. */
     public void changeOwner(User newOwner) {
         this.owner = newOwner;
     }

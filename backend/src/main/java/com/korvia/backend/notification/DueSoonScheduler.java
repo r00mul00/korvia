@@ -7,10 +7,6 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
-/**
- * Dispara o alerta de prazo próximo uma vez por dia. O horário pode ser trocado
- * pela propriedade korvia.notifications.due-check-cron (formato cron do Spring).
- */
 @Component
 public class DueSoonScheduler {
 

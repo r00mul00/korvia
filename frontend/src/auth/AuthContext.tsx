@@ -20,8 +20,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading" });
 
-  // Ao abrir a página, tenta recuperar a sessão pelo cookie de refresh.
-  // Sem cookie válido, o usuário vai para a tela de login.
   useEffect(() => {
     let active = true;
     (async () => {
@@ -50,7 +48,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await apiLogout();
     } finally {
-      // Mesmo se a chamada falhar, o estado local sai da sessão.
       setAccessToken(null);
       setState({ status: "anonymous" });
     }

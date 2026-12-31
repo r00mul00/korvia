@@ -23,7 +23,6 @@ public class UserService {
                 .orElseThrow(UserNotFoundException::new);
     }
 
-    /** Listagem paginada. Só deve ser chamada por ADMIN (regra aplicada na rota). */
     @Transactional(readOnly = true)
     public Page<UserResponse> listAll(Pageable pageable) {
         return userRepository.findAll(pageable).map(UserResponse::from);

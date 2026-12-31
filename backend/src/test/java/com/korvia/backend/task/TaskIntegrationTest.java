@@ -30,7 +30,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Testes de integração da Etapa 5: tarefas, Kanban, filtros, pesquisa, paginação e permissões. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -45,8 +44,6 @@ class TaskIntegrationTest {
 
     @Autowired
     private TokenService tokenService;
-
-    // ---------- Criação e Kanban ----------
 
     @Test
     void newTaskStartsInBacklogWithCreatorRecorded() throws Exception {
@@ -96,7 +93,6 @@ class TaskIntegrationTest {
                 .andExpect(jsonPath("$.status").value("DONE"))
                 .andExpect(jsonPath("$.completedAt").isNotEmpty());
 
-        // Reabrir: só para IN_REVIEW, e a data de conclusão é removida.
         changeStatus(owner, taskId, "IN_REVIEW")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completedAt").doesNotExist());
@@ -167,8 +163,6 @@ class TaskIntegrationTest {
                 .andExpect(jsonPath("$.version").value(1));
     }
 
-    // ---------- Listagem, filtros, pesquisa e ordenação ----------
-
     @Test
     void filtersByStatusPriorityAndAssignee() throws Exception {
         User owner = newUser(UserRole.USER);
@@ -198,7 +192,6 @@ class TaskIntegrationTest {
         createTask(owner, projectId, "Meta de 100% concluída", "LOW");
         createTask(owner, projectId, "Outra tarefa qualquer", "LOW");
 
-        // "%" digitado pelo usuário é texto, não curinga: só a tarefa com o símbolo aparece.
         assertThat(titles(owner, projectId, "title", "%")).containsExactly("Meta de 100% concluída");
     }
 
@@ -265,8 +258,6 @@ class TaskIntegrationTest {
                 .andExpect(jsonPath("$.overdue").value(false));
     }
 
-    // ---------- Arquivamento ----------
-
     @Test
     void archivedTasksAreHiddenUntilRequested() throws Exception {
         User owner = newUser(UserRole.USER);
@@ -307,11 +298,9 @@ class TaskIntegrationTest {
         addMember(owner, projectId, otherMember, "MEMBER");
         String taskId = createTask(creatorMember, projectId, "Minha tarefa", "LOW");
 
-        // Outro membro não arquiva a tarefa de outra pessoa.
         mockMvc.perform(delete("/api/tasks/" + taskId).header(HttpHeaders.AUTHORIZATION, bearer(otherMember)))
                 .andExpect(status().isForbidden());
 
-        // O próprio criador arquiva.
         mockMvc.perform(delete("/api/tasks/" + taskId).header(HttpHeaders.AUTHORIZATION, bearer(creatorMember)))
                 .andExpect(status().isNoContent());
     }
@@ -332,8 +321,6 @@ class TaskIntegrationTest {
                 .andExpect(status().isConflict());
     }
 
-    // ---------- Acesso ----------
-
     @Test
     void nonMemberCannotSeeTaskAndGetsNotFound() throws Exception {
         User owner = newUser(UserRole.USER);
@@ -353,8 +340,6 @@ class TaskIntegrationTest {
         mockMvc.perform(get("/api/tasks/" + UUID.randomUUID()).header(HttpHeaders.AUTHORIZATION, bearer(user)))
                 .andExpect(status().isNotFound());
     }
-
-    // ---------- Auxiliares ----------
 
     private String createProject(User owner, String name) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/projects")
@@ -399,11 +384,6 @@ class TaskIntegrationTest {
                         """.formatted(status)));
     }
 
-    /**
-     * Títulos retornados pela listagem. Os filtros entram como pares nome/valor em keyValues,
-     * com .param(), para que o MockMvc não interprete caracteres como % ou acentos na URL.
-     * size=100 evita que a paginação padrão esconda tarefas nos testes.
-     */
     private List<String> titles(User actor, String projectId, String... keyValues) throws Exception {
         var request = get("/api/projects/" + projectId + "/tasks")
                 .header(HttpHeaders.AUTHORIZATION, bearer(actor))

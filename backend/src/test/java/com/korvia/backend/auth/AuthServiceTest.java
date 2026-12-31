@@ -21,10 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.Instant;
 import java.util.Optional;
 
-/**
- * Testes unitários das regras do AuthService, com dependências simuladas.
- * Cobrem os caminhos de falha, que são os que mais importam para a segurança.
- */
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
@@ -114,7 +110,6 @@ class AuthServiceTest {
         User user = new User("corrida@korvia.test", "hash", "Corrida", UserRole.USER);
         RefreshToken active = new RefreshToken(user, "hash", Instant.now().plusSeconds(3600));
         when(refreshTokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(active));
-        // Outra requisição revogou o token primeiro: nenhuma linha foi alterada.
         when(refreshTokenRepository.revokeIfActive(any(), any())).thenReturn(0);
 
         assertThatThrownBy(() -> authService.refresh("token-corrida"))

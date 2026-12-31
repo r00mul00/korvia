@@ -1,57 +1,55 @@
 # Korvia
 
 <p align="center">
-  <img src="docs/assets/korvia-logo.svg" alt="Símbolo da Korvia: um corvo" width="96" />
+  <img src="docs/assets/korvia-logo.svg" alt="Logotipo da Korvia" width="96" />
 </p>
 
-**Korvia** é uma plataforma web para gerenciamento de projetos, equipes e tarefas. Tem quadro Kanban, comentários, notificações, histórico de auditoria e dashboard gerencial.
+Korvia é uma aplicação web para gestão de projetos, equipes e tarefas. Oferece quadro Kanban, comentários, notificações, auditoria de alterações e dashboard gerencial, com autenticação JWT e controle de acesso por projeto.
 
-Projeto de portfólio. O acompanhamento detalhado de cada etapa está em [ACOMPANHAMENTO.md](ACOMPANHAMENTO.md), e as decisões técnicas, com justificativas, em [docs/DECISOES.md](docs/DECISOES.md).
+## Funcionalidades
 
-## O que a aplicação faz
-
-| Área | Funcionalidades |
+| Área | Descrição |
 |---|---|
-| Acesso | Cadastro e login com JWT. Access token de 15 minutos em memória e refresh token rotativo em cookie `HttpOnly`. Reuso de token revoga as sessões. |
-| Projetos | Criar, editar, arquivar. Membros com papéis (responsável, gerente, membro). Projeto arquivado é somente leitura. |
-| Tarefas | Criar, editar, atribuir, mover entre colunas do Kanban (transições validadas), arquivar. Filtros e ordenação. |
-| Comentários | Comentar, editar e excluir. Somente o autor edita. |
-| Notificações | Aviso de atribuição, de comentário em tarefa sua e de prazo que vence em até um dia. Menu no cabeçalho com contador de não lidas. |
-| Auditoria | Histórico de criação, edição e arquivamento de projetos e tarefas, com ator e horário. Registros não podem ser alterados nem apagados, nem por SQL direto. |
-| Dashboard | Projetos ativos, tarefas por status, atrasadas, concluídas no período e distribuição por prioridade. Filtros por projeto e por período. |
+| Acesso | Cadastro e login com JWT. Access token de 15 minutos mantido em memória; refresh token rotativo em cookie `HttpOnly`. O reuso de um refresh token revoga todas as sessões do usuário. Limite de tentativas de login por conta e por endereço, com resposta 429 e `Retry-After`. |
+| Projetos | Criação, edição e arquivamento. Membros com papéis (responsável, gerente e membro). Projeto arquivado é somente leitura. |
+| Tarefas | Criação, edição, atribuição, movimentação entre colunas do Kanban com transições validadas e arquivamento. Filtros e ordenação. |
+| Comentários | Inclusão, edição e exclusão. Somente o autor pode editar. |
+| Notificações | Avisos de atribuição, de comentário em tarefa atribuída e de prazo que vence em até um dia. Contador de não lidas no cabeçalho. |
+| Auditoria | Histórico de criação, edição e arquivamento de projetos e tarefas, com autor e data. Os registros são somente de leitura, inclusive no banco. |
+| Dashboard | Projetos ativos, tarefas por status, tarefas atrasadas, concluídas no período e distribuição por prioridade. Filtros por projeto e por período. |
 
 ## Telas
 
-Capturas reais da aplicação, com dados de demonstração.
+Capturas da aplicação com dados de demonstração.
 
 **Projetos**
 
 ![Lista de projetos](docs/assets/screenshots/01-projetos.jpg)
 
-**Quadro Kanban.** A tarefa com prazo vencido aparece com o aviso "atrasada".
+**Quadro Kanban.** Tarefas com prazo vencido são sinalizadas como atrasadas.
 
 ![Quadro Kanban](docs/assets/screenshots/02-quadro-kanban.jpg)
 
-**Notificações.** O contador no cabeçalho mostra as não lidas.
+**Notificações.** O contador no cabeçalho indica as não lidas.
 
 ![Menu de notificações](docs/assets/screenshots/03-notificacoes.jpg)
 
-## Stack
+## Tecnologias
 
 | Camada | Tecnologias |
 |---|---|
 | Backend | Java 21, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA, Flyway, PostgreSQL, springdoc-openapi |
 | Frontend | React 19, TypeScript, Vite 8, React Router, TanStack Query, Vitest |
-| Qualidade | Testes de integração contra PostgreSQL real, testes unitários, GitHub Actions |
+| Integração contínua | GitHub Actions, com testes de integração contra PostgreSQL real |
 
-Não usa Docker (decisão D09): o PostgreSQL é instalado localmente.
+A aplicação roda sem Docker: o PostgreSQL é instalado localmente.
 
 ## Pré-requisitos
 
-- **JDK 21**
-- **PostgreSQL 17** (qualquer 16 ou 17 deve servir)
-- **Node.js 22.12 ou superior** (exigido pelo Vite 8)
-- **Git**
+- JDK 21
+- PostgreSQL 16 ou 17
+- Node.js 22.12 ou superior (exigido pelo Vite 8)
+- Git
 
 ## Instalação
 
@@ -62,7 +60,7 @@ git clone https://github.com/r00mul00/korvia.git
 cd korvia
 ```
 
-### 2. Criar o usuário e os bancos no PostgreSQL
+### 2. Criar o usuário e os bancos
 
 Conecte como superusuário (por exemplo, `psql -U postgres`) e execute, trocando a senha:
 
@@ -80,24 +78,25 @@ O banco `korvia` é o de desenvolvimento. O `korvia_test` é usado pelos testes 
 cp .env.example .env
 ```
 
-Edite o `.env` (ele não vai para o Git):
+Edite o `.env`. Ele não é versionado.
 
-- `KORVIA_DB_URL` e `KORVIA_TEST_DB_URL`: ajuste a **porta** para a do seu PostgreSQL. O exemplo usa `5434`; a instalação padrão usa `5432`.
-- `KORVIA_DB_PASSWORD`: a senha do passo 2.
-- `KORVIA_JWT_SECRET`: uma chave aleatória com pelo menos 32 caracteres. Gere com `openssl rand -base64 48` ou, no PowerShell, `[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))`.
+- `KORVIA_DB_URL` e `KORVIA_TEST_DB_URL`: ajuste a porta para a do seu PostgreSQL (padrão: `5432`).
+- `KORVIA_DB_PASSWORD`: a senha definida no passo 2.
+- `KORVIA_JWT_SECRET`: chave aleatória com pelo menos 32 caracteres. Gere com `openssl rand -base64 48` ou, no PowerShell:
+  `[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))`
 
-A aplicação não sobe se o segredo estiver ausente, for curto ou ainda tiver o texto de exemplo (decisão D27).
+A aplicação não inicia se o segredo estiver ausente, for curto ou ainda contiver o valor de exemplo.
 
-### 4. Subir o backend
+### 4. Iniciar o backend
 
 ```bash
 cd backend
 ./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-Na primeira execução, o Flyway cria todas as tabelas. A API responde em `http://localhost:8080`. A saúde pode ser conferida em `http://localhost:8080/actuator/health`.
+Na primeira execução, o Flyway cria as tabelas. A API responde em `http://localhost:8080`. A saúde do serviço está em `http://localhost:8080/actuator/health`.
 
-### 5. Subir o frontend
+### 5. Iniciar o frontend
 
 Em outro terminal:
 
@@ -107,55 +106,58 @@ npm install
 npm run dev
 ```
 
-Acesse **http://localhost:5173**. O Vite encaminha `/api` ao backend, então não há configuração de CORS para o uso local.
+Acesse **http://localhost:5173**. O Vite encaminha `/api` ao backend, então não é preciso configurar CORS no uso local.
 
 ### 6. Documentação da API
 
-Com o backend no ar, a documentação interativa fica em **http://localhost:8080/swagger-ui.html**.
+Com o backend em execução, a documentação interativa está em **http://localhost:8080/swagger-ui.html**.
 
 ## Testes
 
 ```bash
-# Backend: 141 testes (integração contra o banco korvia_test, e unitários)
+# Backend: testes de integração (banco korvia_test) e unitários
 cd backend
 ./mvnw test                    # Windows: .\mvnw.cmd test
 
-# Frontend: verificação de tipos e testes
+# Frontend: tipos, testes e build de produção
 cd frontend
 npm run typecheck
 npm test
 npm run build
 ```
 
-O CI (`.github/workflows/ci.yml`) roda os mesmos comandos a cada push e pull request, com PostgreSQL 17 como serviço.
+O workflow `.github/workflows/ci.yml` executa esses comandos a cada push e pull request, com PostgreSQL 17 como serviço.
 
 ## Primeiro administrador
 
-O cadastro cria contas comuns. Para promover uma conta a administrador, use SQL, com o e-mail cadastrado:
+O cadastro público cria apenas contas comuns. Para promover uma conta a administrador, execute no banco:
 
 ```sql
 UPDATE users SET role = 'ADMIN' WHERE email = 'seu@email.com';
 ```
 
-Não há tela para isso. Está registrado como limitação em [docs/SEGURANCA.md](docs/SEGURANCA.md).
+Não há tela de gestão de administradores. A limitação está documentada em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Estrutura do repositório
 
 ```
 korvia/
-├── backend/        # API REST (monólito modular por pacote: auth, project, task, comment,
-│                   #  notification, audit, dashboard, web)
-├── frontend/       # Aplicação React + TypeScript
-├── docs/           # Decisões técnicas (DECISOES.md) e segurança (SEGURANCA.md)
-├── .github/        # Pipeline de integração contínua
-├── .env.example    # Modelo de variáveis de ambiente, sem valores reais
+├── backend/          API REST organizada por domínio: auth, project, task, comment,
+│                     notification, audit, dashboard, user, web, config
+├── frontend/         Aplicação React e TypeScript
+├── docs/             Decisões técnicas (DECISOES.md), segurança (SEGURANCA.md),
+│                     roteiro de demonstração (DEMO.md) e recursos visuais
+├── .github/          Pipeline de integração contínua
+├── .env.example      Modelo de variáveis de ambiente, sem valores reais
 └── README.md
 ```
 
-## Segurança
+## Documentação
 
-Resumo do modelo de autenticação, das proteções e das limitações conhecidas: [docs/SEGURANCA.md](docs/SEGURANCA.md).
+- [docs/DECISOES.md](docs/DECISOES.md): decisões técnicas e suas justificativas.
+- [docs/SEGURANCA.md](docs/SEGURANCA.md): modelo de autenticação, proteções aplicadas e limitações conhecidas.
+- [docs/DEMO.md](docs/DEMO.md): roteiro de demonstração com exemplos de requisições.
 
 ## Licença
 
-A definir.
+Todos os direitos reservados. Nenhuma licença de uso, cópia ou distribuição foi concedida.

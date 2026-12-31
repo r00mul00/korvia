@@ -21,13 +21,11 @@ public class UserController {
         this.userService = userService;
     }
 
-    /** Perfil do usuário autenticado. O "sub" do JWT é o id do usuário. */
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
         return userService.findById(UUID.fromString(jwt.getSubject()));
     }
 
-    /** Lista usuários. Restrita a ADMIN pela regra de SecurityConfig. */
     @GetMapping
     public Page<UserResponse> list(@PageableDefault(size = 20) Pageable pageable) {
         return userService.listAll(pageable);

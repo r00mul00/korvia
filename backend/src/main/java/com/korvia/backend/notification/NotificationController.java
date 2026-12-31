@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/** Notificações do próprio usuário. Ninguém lê nem marca as de outra pessoa. */
 @RestController
 public class NotificationController {
 
@@ -27,7 +26,6 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
-    /** Notificações do usuário, da mais nova para a mais antiga. */
     @GetMapping("/api/notifications")
     public Page<NotificationResponse> list(@AuthenticationPrincipal Jwt jwt,
                                            @RequestParam(defaultValue = "false") boolean unreadOnly,

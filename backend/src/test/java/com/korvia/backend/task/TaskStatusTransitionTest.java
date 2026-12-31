@@ -13,7 +13,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalDate;
 
-/** Regras puras do Kanban: sem banco, sem Spring. Cobrem a tabela inteira de transições. */
 class TaskStatusTransitionTest {
 
     @ParameterizedTest(name = "{0} -> {1} é permitido")
@@ -55,7 +54,7 @@ class TaskStatusTransitionTest {
         Task task = newTask();
         task.changeStatus(TaskStatus.TODO);
 
-        task.changeStatus(TaskStatus.TODO); // não deve lançar exceção
+        task.changeStatus(TaskStatus.TODO);
 
         assertThat(task.getStatus()).isEqualTo(TaskStatus.TODO);
     }
@@ -80,7 +79,7 @@ class TaskStatusTransitionTest {
         Task noDueDate = newTask();
 
         assertThat(late.isOverdueOn(today)).isTrue();
-        assertThat(dueToday.isOverdueOn(today)).isFalse(); // vence hoje ainda não está atrasada
+        assertThat(dueToday.isOverdueOn(today)).isFalse();
         assertThat(noDueDate.isOverdueOn(today)).isFalse();
     }
 

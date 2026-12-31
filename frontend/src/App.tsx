@@ -7,7 +7,6 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { BoardPage } from "./pages/BoardPage";
 
-/** Só deixa passar quem tem sessão. Quem não tem vai para o login, lembrando de onde veio. */
 function RequireAuth({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   const location = useLocation();
